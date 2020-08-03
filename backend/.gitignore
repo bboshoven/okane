@@ -1,0 +1,12 @@
+.vs/
+.vscode/
+*.suo
+*.user
+*.orig
+packages/
+files/
+bin/
+obj/
+wwwroot/
+node_modules/
+.idea

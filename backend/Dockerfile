@@ -7,14 +7,13 @@ EXPOSE 443
 
 FROM mcr.microsoft.com/dotnet/core/sdk:3.1-buster AS build
 WORKDIR /src
-COPY ["MoneyBackend.csproj", ""]
-RUN dotnet restore "./MoneyBackend.csproj"
 COPY . .
 WORKDIR "/src/."
-RUN dotnet build "MoneyBackend.csproj" -c Release -o /app/build
+RUN dotnet restore "./MoneyBackend/MoneyBackend.csproj"
+RUN dotnet build "MoneyBackend/MoneyBackend.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "MoneyBackend.csproj" -c Release -o /app/publish
+RUN dotnet publish "MoneyBackend/MoneyBackend.csproj" -c Release -o /app/publish
 
 FROM base AS final
 WORKDIR /app

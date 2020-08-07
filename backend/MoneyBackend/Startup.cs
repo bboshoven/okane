@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Text;
 using AutoMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -111,6 +112,8 @@ namespace MoneyBackend
                     ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
             });
 
+
+            Console.WriteLine("CORS: " + Configuration.GetSection("Hosting").Get<HostingOptions>().Cors.Aggregate((l, r) => $"{l},{r}"));
             services.AddCors(options =>
             {
                 options.AddPolicy("default", policy =>
@@ -136,6 +139,13 @@ namespace MoneyBackend
                 {
                     c.SwaggerEndpoint("/swagger/v1/swagger.json", "My API V1");
                 });
+            }
+            else
+            {
+                using (var context = app.ApplicationServices.GetService<MoneyDbContext>())
+                {
+                    context.Database.Migrate();
+                }
             }
 
             app.UseForwardedHeaders();

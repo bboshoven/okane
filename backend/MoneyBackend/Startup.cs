@@ -92,7 +92,16 @@ namespace MoneyBackend
             services.AddDbContext<MoneyDbContext>(options =>
             {
                 options.UseLoggerFactory(MyLoggerFactory);
-                options.UseNpgsql(Configuration.GetConnectionString("MoneySql"));
+                options.UseNpgsql(Configuration.GetConnectionString("MoneySql"), options =>
+                {
+                    var hostingOptions = Configuration.GetSection("Hosting").Get<HostingOptions>();
+                    if (hostingOptions.PostgresOptions != null
+                        && hostingOptions.PostgresOptions.MajorVersion.HasValue
+                        && hostingOptions.PostgresOptions.MinorVersion.HasValue)
+                    {
+                        options.SetPostgresVersion(new Version(hostingOptions.PostgresOptions.MajorVersion.Value, hostingOptions.PostgresOptions.MinorVersion.Value));
+                    }
+                });
             });
 
             services.AddServices();

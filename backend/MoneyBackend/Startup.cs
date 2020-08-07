@@ -18,6 +18,7 @@ using MoneyBackend.Options;
 using MoneyBackend.Persistence.Context;
 using MoneyBackend.Services;
 using MoneyBackend.Services.Options;
+using Newtonsoft.Json;
 
 namespace MoneyBackend
 {
@@ -89,6 +90,8 @@ namespace MoneyBackend
                 o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
             });
 
+
+            Console.WriteLine(JsonConvert.SerializeObject(Configuration.GetSection("Hosting").Get<HostingOptions>()));
             services.AddDbContext<MoneyDbContext>(options =>
             {
                 options.UseLoggerFactory(MyLoggerFactory);

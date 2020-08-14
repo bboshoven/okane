@@ -1,12 +1,17 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using MoneyBackend.Services.Models.Account;
 using MoneyBackend.Services.Models.Pools;
 
 namespace MoneyBackend.Services.Models.Dashboard
 {
     public class DashboardModel
     {
-        public PoolModel[] Pools { get; set; } = Array.Empty<PoolModel>();
+        public IEnumerable<AccountTotalsModel> Accounts { get; set; } = Enumerable.Empty<AccountTotalsModel>();
 
-        public RecurringPoolModel[] RecurringPools { get; set; } = Array.Empty<RecurringPoolModel>();
+        public IEnumerable<PoolModel> Pools { get; set; } = Enumerable.Empty<PoolModel>();
+
+        public IEnumerable<RecurringPoolModel> RecurringPools { get; set; } = Enumerable.Empty<RecurringPoolModel>();
     }
 }

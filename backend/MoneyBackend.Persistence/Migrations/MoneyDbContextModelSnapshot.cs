@@ -165,6 +165,9 @@ namespace MoneyBackend.Persistence.Migrations
                     b.Property<Guid>("EnvironmentId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("Main")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -408,10 +411,13 @@ namespace MoneyBackend.Persistence.Migrations
                     b.ToTable("RecurringPoolLabel");
                 });
 
-            modelBuilder.Entity("MoneyBackend.Persistence.Entities.RecurringTransaction", b =>
+            modelBuilder.Entity("MoneyBackend.Persistence.Entities.Transaction", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AccountId")
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Amount")
@@ -433,54 +439,10 @@ namespace MoneyBackend.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<Guid>("EnvironmentId")
+                    b.Property<Guid?>("DestinationAccountId")
                         .HasColumnType("uuid");
 
-                    b.Property<int?>("RecurrenceNumberOfTimes")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("RecurrenceQuantity")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("RecurrenceType")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTimeOffset?>("RecurrenceUntil")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EnvironmentId");
-
-                    b.ToTable("RecurringTransaction");
-                });
-
-            modelBuilder.Entity("MoneyBackend.Persistence.Entities.Transaction", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("AccountId")
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("Amount")
-                        .HasColumnType("numeric");
-
-                    b.Property<DateTimeOffset>("At")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTimeOffset>("ChangedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTimeOffset?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
+                    b.Property<string>("DestinationAccountNumber")
                         .HasColumnType("text");
 
                     b.Property<Guid>("EnvironmentId")
@@ -489,21 +451,15 @@ namespace MoneyBackend.Persistence.Migrations
                     b.Property<Guid?>("PoolId")
                         .HasColumnType("uuid");
 
-                    b.Property<int?>("Recurrence")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid?>("RecurringTransactionId")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
 
                     b.HasIndex("AccountId");
 
+                    b.HasIndex("DestinationAccountId");
+
                     b.HasIndex("EnvironmentId");
 
                     b.HasIndex("PoolId");
-
-                    b.HasIndex("RecurringTransactionId");
 
                     b.ToTable("Transaction");
                 });
@@ -752,21 +708,18 @@ namespace MoneyBackend.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("MoneyBackend.Persistence.Entities.RecurringTransaction", b =>
-                {
-                    b.HasOne("MoneyBackend.Persistence.Entities.Environment", "Environment")
-                        .WithMany("RecurringTransactions")
-                        .HasForeignKey("EnvironmentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.Transaction", b =>
                 {
                     b.HasOne("MoneyBackend.Persistence.Entities.Account", "Account")
                         .WithMany("Transactions")
                         .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MoneyBackend.Persistence.Entities.Account", "DestinationAccount")
+                        .WithMany("DestinationTransactions")
+                        .HasForeignKey("DestinationAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("MoneyBackend.Persistence.Entities.Environment", "Environment")
                         .WithMany("Transactions")
@@ -777,10 +730,6 @@ namespace MoneyBackend.Persistence.Migrations
                     b.HasOne("MoneyBackend.Persistence.Entities.Pool", "Pool")
                         .WithMany("Transactions")
                         .HasForeignKey("PoolId");
-
-                    b.HasOne("MoneyBackend.Persistence.Entities.RecurringTransaction", "RecurringTransaction")
-                        .WithMany("Transactions")
-                        .HasForeignKey("RecurringTransactionId");
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.TransactionAttachment", b =>

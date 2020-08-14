@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace MoneyBackend.Services.Models.Account
+namespace MoneyBackend.Services.Models.User
 {
     public class RegisterResultModel
     {

@@ -22,7 +22,6 @@ namespace MoneyBackend.Persistence.Context
         public DbSet<Label> Label { get; set; } = null!;
         public DbSet<Pool> Pool { get; set; } = null!;
         public DbSet<RecurringPool> RecurringPool { get; set; } = null!;
-        public DbSet<RecurringTransaction> RecurringTransaction { get; set; } = null!;
         public DbSet<Transaction> Transaction { get; set; } = null!;
         public DbSet<TransactionAttachment> TransactionAttachment { get; set; } = null!;
         public DbSet<TransactionLabel> TransactionLabel { get; set; } = null!;
@@ -99,15 +98,6 @@ namespace MoneyBackend.Persistence.Context
                     .OnDelete(DeleteBehavior.Cascade);
             });
 
-            modelBuilder.Entity<RecurringTransaction>(entity =>
-            {
-                entity.ToTable("RecurringTransaction");
-
-                entity.HasOne(i => i.Environment)
-                    .WithMany(i => i.RecurringTransactions)
-                    .OnDelete(DeleteBehavior.Cascade);
-            });
-
             modelBuilder.Entity<Transaction>(entity =>
             {
                 entity.ToTable("Transaction");
@@ -119,6 +109,10 @@ namespace MoneyBackend.Persistence.Context
                 entity.HasOne(i => i.Account)
                     .WithMany(i => i!.Transactions)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(i => i.DestinationAccount)
+                    .WithMany(i => i!.DestinationTransactions)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<TransactionAttachment>(entity =>

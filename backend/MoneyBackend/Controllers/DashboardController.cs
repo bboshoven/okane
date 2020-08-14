@@ -3,8 +3,8 @@ using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using MoneyBackend.Models.Dashboard;
+using MoneyBackend.Services.Dashboard;
 using MoneyBackend.Services.Models.Dashboard;
-using MoneyBackend.Services.Pools;
 
 namespace MoneyBackend.Controllers
 {

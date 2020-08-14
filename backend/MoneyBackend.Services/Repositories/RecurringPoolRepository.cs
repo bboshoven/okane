@@ -11,7 +11,7 @@ namespace MoneyBackend.Services.Repositories
     public class RecurringPoolRepository : BaseRepository<RecurringPool>
     {
         public RecurringPoolRepository(MoneyDbContext moneyDbContext, IUserContext userContext)
-            : base (moneyDbContext, userContext)
+            : base(moneyDbContext, userContext)
         {
         }
 
@@ -20,6 +20,7 @@ namespace MoneyBackend.Services.Repositories
             return All(recurringPoolQueryOptions)
                 .WhereDeleted(recurringPoolQueryOptions.IncludeDeleted)
                 .WhereEnvironment(CurrentUser.EnvironmentId)
+                .WhereIncludeEndedAt(recurringPoolQueryOptions.IncludeEndedAt)
                 .WhereRecurringPool(recurringPoolQueryOptions.RecurringPoolId);
         }
     }

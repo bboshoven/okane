@@ -8,10 +8,10 @@ namespace MoneyBackend.Profiles
     {
         public AccountProfile()
         {
-            CreateMap<LoginInputModel, LoginModel>();
-            CreateMap<LoginResultModel, LoginResultViewModel>();
-            CreateMap<RegisterInputModel, RegisterModel>();
-            CreateMap<RegisterResultModel, RegisterResultViewModel>();
+            CreateMap<AccountModel, AccountViewModel>();
+            CreateMap<AccountTotalsModel, AccountTotalsViewModel>();
+            CreateMap<UpdateAccountInputModel, UpdateAccountModel>();
+            CreateMap<AddAccountInputModel, AddAccountModel>();
         }
     }
 }

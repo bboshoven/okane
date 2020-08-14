@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using MoneyBackend.Models.Environment;
 using Swashbuckle.AspNetCore.Annotations;
 
-namespace MoneyBackend.Models.Account
+namespace MoneyBackend.Models.User
 {
     [SwaggerSchema(Required = new[] { "userId", "userName", "currentEnvironmentId", "accessToken", "environments" })]
     public class LoginResultViewModel

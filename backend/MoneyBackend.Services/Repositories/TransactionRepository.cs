@@ -11,7 +11,7 @@ namespace MoneyBackend.Services.Repositories
     public class TransactionRepository : BaseRepository<Transaction>
     {
         public TransactionRepository(MoneyDbContext moneyDbContext, IUserContext userContext)
-            : base (moneyDbContext, userContext)
+            : base(moneyDbContext, userContext)
         {
         }
 
@@ -19,6 +19,7 @@ namespace MoneyBackend.Services.Repositories
         {
             return All(transactionQueryOptions)
                 .WhereDeleted(transactionQueryOptions.IncludeDeleted)
+                .WhereTransactionId(transactionQueryOptions.TransactionId)
                 .WhereEnvironment(CurrentUser.EnvironmentId);
         }
     }

@@ -18,6 +18,8 @@ namespace MoneyBackend.Persistence.Entities
 
         public string Number { get; set; }
 
+        public bool Main { get; set; }
+
         public Guid EnvironmentId { get; set; }
 
         public Environment Environment
@@ -27,5 +29,7 @@ namespace MoneyBackend.Persistence.Entities
         }
 
         public ICollection<Transaction> Transactions { get; set; } = new HashSet<Transaction>();
+
+        public ICollection<Transaction> DestinationTransactions { get; set; } = new HashSet<Transaction>();
     }
 }

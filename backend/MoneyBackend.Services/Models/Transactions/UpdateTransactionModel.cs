@@ -7,7 +7,7 @@ namespace MoneyBackend.Services.Models.Transactions
 {
     public class UpdateTransactionModel
     {
-        public Guid TransactionId { get; set; }
+        public Guid Id { get; set; }
 
         public decimal Amount { get; set; }
 
@@ -17,9 +17,11 @@ namespace MoneyBackend.Services.Models.Transactions
 
         public Guid? PoolId { get; set; }
 
-        public Guid? AccountId { get; set; }
+        public string? DestinationAccountNumber { get; set; }
 
-        public Guid? RecurringTransactionId { get; set; }
+        public Guid? DestinationAccountId { get; set; }
+
+        public Guid AccountId { get; set; }
 
         public IEnumerable<string> Labels { get; set; } = Enumerable.Empty<string>();
     }

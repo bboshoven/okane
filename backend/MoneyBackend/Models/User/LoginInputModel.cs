@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Swashbuckle.AspNetCore.Annotations;
 
-namespace MoneyBackend.Models.Account
+namespace MoneyBackend.Models.User
 {
     [SwaggerSchema(Required = new[] { "userName", "password" })]
     public class LoginInputModel

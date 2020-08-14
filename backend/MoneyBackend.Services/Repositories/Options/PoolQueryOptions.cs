@@ -8,5 +8,9 @@ namespace MoneyBackend.Services.Repositories.Options
         public bool? IncludeDeleted { get; set; } = false;
 
         public Guid? PoolId { get; set; }
+
+        public bool? IncludeRecurringPool { get; set; } = false;
+
+        public DateTimeOffset? After { get; set; }
     }
 }

@@ -8,6 +8,7 @@ namespace MoneyBackend.Profiles
     {
         public TransactionProfile()
         {
+            CreateMap<TransactionOverviewModel, TransactionOverviewViewModel>();
             CreateMap<AddTransactionInputModel, AddTransactionModel>();
             CreateMap<UpdateTransactionInputModel, UpdateTransactionModel>();
             CreateMap<TransactionModel, TransactionViewModel>();

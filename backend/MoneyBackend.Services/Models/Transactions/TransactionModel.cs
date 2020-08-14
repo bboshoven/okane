@@ -13,11 +13,13 @@ namespace MoneyBackend.Services.Models.Transactions
 
         public DateTimeOffset At { get; set; }
 
-        public int? Recurrence { get; set; }
-
         public Guid? PoolId { get; set; }
 
-        public Guid? RecurringTransactionId { get; set; }
+        public string? DestinationAccountName { get; set; }
+
+        public string? DestinationAccountNumber { get; set; }
+
+        public Guid? DestinationAccountId { get; set; }
 
         public Guid? AccountId { get; set; }
 

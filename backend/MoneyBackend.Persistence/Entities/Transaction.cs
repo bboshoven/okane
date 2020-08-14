@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 using MoneyBackend.Persistence.Entities.Common;
 
-
 namespace MoneyBackend.Persistence.Entities
 {
     public class Transaction : EntityBase
     {
         private Environment? _environment;
+        private Account? _account;
 
         public Transaction()
         {
@@ -20,19 +20,23 @@ namespace MoneyBackend.Persistence.Entities
 
         public DateTimeOffset At { get; set; }
 
-        public int? Recurrence { get; set; }
-
-        public Guid? RecurringTransactionId { get; set; }
-
-        public RecurringTransaction? RecurringTransaction { get; set; }
-
         public Guid? PoolId { get; set; }
 
         public Pool? Pool { get; set; }
 
-        public Guid? AccountId { get; set; }
+        public string? DestinationAccountNumber { get; set; }
 
-        public Account? Account { get; set; }
+        public Guid? DestinationAccountId { get; set; }
+
+        public Account? DestinationAccount { get; set; }
+
+        public Guid AccountId { get; set; }
+
+        public Account Account
+        {
+            get => _account ?? throw new InvalidOperationException("Uninitialized property: " + nameof(Account));
+            set => _account = value;
+        }
 
         public Guid EnvironmentId { get; set; }
 

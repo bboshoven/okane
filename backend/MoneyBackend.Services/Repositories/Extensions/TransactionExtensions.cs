@@ -19,6 +19,15 @@ namespace MoneyBackend.Services.Repositories.Extensions
             return transactions.Where(i => !i.DeletedAt.HasValue);
         }
 
+        internal static IQueryable<Transaction> WhereTransactionId(this IQueryable<Transaction> transactions, Guid? transactionId)
+        {
+            if (!transactionId.HasValue)
+            {
+                return transactions;
+            }
+            return transactions.Where(i => i.Id == transactionId.Value);
+        }
+
         internal static IQueryable<Transaction> WhereEnvironment(this IQueryable<Transaction> transactions, Guid? environmentId)
         {
             if (!environmentId.HasValue)

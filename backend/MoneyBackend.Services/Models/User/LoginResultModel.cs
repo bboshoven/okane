@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using MoneyBackend.Services.Models.Environments;
 
-namespace MoneyBackend.Services.Models.Account
+namespace MoneyBackend.Services.Models.User
 {
     public class LoginResultModel
     {

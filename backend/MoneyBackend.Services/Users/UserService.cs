@@ -5,7 +5,7 @@ using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using MoneyBackend.Services.Common;
 using MoneyBackend.Services.Common.Interfaces;
-using MoneyBackend.Services.Models.Account;
+using MoneyBackend.Services.Models.User;
 using Microsoft.AspNetCore.Identity;
 using MoneyBackend.Persistence.Entities;
 using MoneyBackend.Services.Exceptions;
@@ -17,9 +17,9 @@ using System.Text;
 using MoneyBackend.Services.Repositories;
 using MoneyBackend.Services.Models.Environments;
 
-namespace MoneyBackend.Services.Services
+namespace MoneyBackend.Services.Users
 {
-    public class AccountService : BaseService
+    public class UserService : BaseService
     {
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
@@ -28,7 +28,7 @@ namespace MoneyBackend.Services.Services
         private readonly EnvironmentRepository _environmentRepository;
         private readonly IOptionsSnapshot<JwtSettings> _jwtSettings;
 
-        public AccountService(
+        public UserService(
             MoneyDbContext moneyDbContext,
             IUserContext userContext,
             UserManager<User> userManager,

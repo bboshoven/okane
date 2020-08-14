@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace MoneyBackend.Models.Account
+namespace MoneyBackend.Models.User
 {
     public class RegisterInputModel
     {

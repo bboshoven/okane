@@ -12,23 +12,70 @@ using TransactionModel = MoneyBackend.Services.Models.Transactions.TransactionMo
 using MoneyBackend.Services.Models.Transactions;
 using MoneyBackend.Services.Exceptions;
 using MoneyBackend.Services.Labels;
+using MoneyBackend.Constants;
+using System.Collections.Generic;
+using MoneyBackend.Services.Models.Common;
 
-namespace MoneyBackend.Services.Services
+namespace MoneyBackend.Services.Transactions
 {
     public class TransactionService : BaseService
     {
         private readonly TransactionRepository _transactionRepository;
         private readonly LabelService _labelService;
+        private readonly RecurringPoolRepository _recurringPoolRepository;
+        private readonly PoolRepository _poolRepository;
+        private readonly AccountRepository _accountRepository;
 
         public TransactionService(
             MoneyDbContext moneyDbContext,
             IUserContext userContext,
             TransactionRepository transactionRepository,
-            LabelService labelService)
+            PoolRepository poolRepository,
+            RecurringPoolRepository recurringPoolRepository,
+            LabelService labelService,
+            AccountRepository accountRepository)
             : base(moneyDbContext, userContext)
         {
             _transactionRepository = transactionRepository;
             _labelService = labelService;
+            _recurringPoolRepository = recurringPoolRepository;
+            _poolRepository = poolRepository;
+            _accountRepository = accountRepository;
+        }
+
+        public async Task<TransactionOverviewModel> OverviewAsync()
+        {
+            return new TransactionOverviewModel
+            {
+                Accounts = await _accountRepository.AllAccounts(new AccountQueryOptions())
+                .Select(i => new DropdownModel
+                {
+                    Id = i.Id,
+                    Label = i.Name,
+                    Entity = DropdownEntityType.Account
+                })
+                .ToArrayAsync(),
+                Pools = (await _poolRepository.AllPools(new PoolQueryOptions
+                {
+                    IncludeRecurringPool = null,
+                    After = DateTimeOffset.Now.AddDays(-2).Date
+                }).OrderBy(p => p.Until).Select(p => new
+                {
+                    p.Id,
+                    Label = p.Name,
+                    p.Until,
+                    Entity = DropdownEntityType.Pool
+                }).ToArrayAsync()).Select(i =>
+                {
+                    return new Models.Common.DropdownModel
+                    {
+                        Id = i.Id,
+                        Label = $"{i.Label} {i.Until:dd-MM-yyyy}",
+                        Entity = i.Entity
+                    };
+                }),
+                Labels = (await _labelService.AllLabelsAsync(new LabelQueryOptions())).Select(i => i.Name).ToArray()
+            };
         }
 
         public async Task<TransactionModel[]> AllTransactionsAsync(TransactionQueryOptions transactionQueryOptions)
@@ -36,6 +83,9 @@ namespace MoneyBackend.Services.Services
             return await _transactionRepository
                 .AllTransactions(transactionQueryOptions)
                 .Include(i => i.Account)
+                .Include(i => i.DestinationAccount)
+                .Include(i => i.Labels)
+                    .ThenInclude(i => i.Label)
                 .Select(i => new TransactionModel
                 {
                     AccountId = i.AccountId,
@@ -47,14 +97,17 @@ namespace MoneyBackend.Services.Services
                     CreatedAt = i.CreatedAt,
                     DeletedAt = i.DeletedAt,
                     Description = i.Description,
+                    DestinationAccountId = i.DestinationAccountId,
+                    DestinationAccountName = i.DestinationAccount != null ? i.DestinationAccount.Name : null,
+                    DestinationAccountNumber = i.DestinationAccount != null ? i.DestinationAccount.Number : i.DestinationAccountNumber,
                     Id = i.Id,
                     PoolId = i.PoolId,
-                    Recurrence = i.Recurrence
+                    Labels = i.Labels.Select(l => l.Label.Name)
                 })
                 .ToArrayAsync();
         }
 
-        public async Task<Guid> AddTransactionAsync(AddTransactionModel addTransaction)
+        public async Task<TransactionModel> AddTransactionAsync(AddTransactionModel addTransaction)
         {
             var transaction = new Transaction
             {
@@ -64,39 +117,93 @@ namespace MoneyBackend.Services.Services
                 Description = addTransaction.Description,
                 EnvironmentId = EnvironmentId,
                 PoolId = addTransaction.PoolId,
-                RecurringTransactionId = addTransaction.RecurringTransactionId
+                DestinationAccountId = addTransaction.DestinationAccountId,
+                DestinationAccountNumber = !addTransaction.DestinationAccountId.HasValue
+                    ? addTransaction.DestinationAccountNumber
+                    : null
             };
             _transactionRepository.Add(transaction);
-            await UpdateTransactionLabelsAsync(transaction, addTransaction.Labels.ToArray());
+            var labels = new List<string>(addTransaction.Labels);
+            if (addTransaction.PoolId.HasValue)
+            {
+                var pool = await _poolRepository.AllPools(new PoolQueryOptions
+                {
+                    IncludeRecurringPool = null,
+                    PoolId = addTransaction.PoolId.Value
+                })
+                .Include(i => i.Labels)
+                .ThenInclude(i => i.Label)
+                .FirstOrDefaultAsync();
+                labels.AddRange(pool.Labels.Select(l => l.Label.Name));
+            }
+            await UpdateTransactionLabelsAsync(transaction, labels.Distinct().ToArray());
+            if (addTransaction.DestinationAccountId.HasValue)
+            {
+                var incomingTransaction = new Transaction
+                {
+                    AccountId = addTransaction.DestinationAccountId.Value,
+                    Amount = addTransaction.Amount * -1,
+                    At = addTransaction.At ?? DateTimeOffset.Now,
+                    Description = addTransaction.Description,
+                    EnvironmentId = EnvironmentId,
+                    PoolId = addTransaction.PoolId,
+                    DestinationAccountId = addTransaction.AccountId
+                };
+                _transactionRepository.Add(incomingTransaction);
+                await UpdateTransactionLabelsAsync(incomingTransaction, labels.Distinct().ToArray());
+            }
             await CommitAsync();
-            return transaction.Id;
+            return (await AllTransactionsAsync(new TransactionQueryOptions
+            {
+                TransactionId = transaction.Id
+            })).FirstOrDefault();
         }
 
-        public async Task UpdateTransactionAsync(UpdateTransactionModel updateTransaction)
+        public async Task<TransactionModel> UpdateTransactionAsync(UpdateTransactionModel updateTransaction)
         {
             var transaction = await _transactionRepository.AllTransactions(new TransactionQueryOptions
             {
-                TransactionId = updateTransaction.TransactionId,
+                TransactionId = updateTransaction.Id,
                 AsNoTracking = false
             }).Include(i => i.Labels).FirstOrDefaultAsync();
             if (transaction == null)
             {
-                throw new CustomException($"No transaction with TransactionId {updateTransaction.TransactionId} found.");
+                throw new CustomException($"No transaction with TransactionId {updateTransaction.Id} found.");
             }
-            transaction.AccountId = updateTransaction.AccountId;
+
             transaction.Amount = updateTransaction.Amount;
             transaction.At = updateTransaction.At ?? DateTimeOffset.Now;
             transaction.Description = updateTransaction.Description;
             transaction.PoolId = updateTransaction.PoolId;
-            transaction.RecurringTransactionId = updateTransaction.RecurringTransactionId;
-            await UpdateTransactionLabelsAsync(transaction, updateTransaction.Labels.ToArray());
+            transaction.DestinationAccountId = updateTransaction.DestinationAccountId;
+            transaction.DestinationAccountNumber = !updateTransaction.DestinationAccountId.HasValue
+                ? updateTransaction.DestinationAccountNumber
+                : null;
+            var labels = new List<string>(updateTransaction.Labels);
+            if (updateTransaction.PoolId.HasValue)
+            {
+                var pool = await _poolRepository.AllPools(new PoolQueryOptions
+                {
+                    IncludeRecurringPool = null,
+                    PoolId = updateTransaction.PoolId.Value
+                })
+                .Include(i => i.Labels)
+                .ThenInclude(i => i.Label)
+                .FirstOrDefaultAsync();
+                labels.AddRange(pool.Labels.Select(l => l.Label.Name));
+            }
+            await UpdateTransactionLabelsAsync(transaction, labels.Distinct().ToArray());
             await CommitAsync();
+            return (await AllTransactionsAsync(new TransactionQueryOptions
+            {
+                TransactionId = updateTransaction.Id
+            })).FirstOrDefault();
         }
 
         public async Task UpdateTransactionLabelsAsync(Transaction transaction, string[] labelModels)
         {
             var labels = await _labelService.AddLabels(labelModels);
-            foreach (var label in transaction.Labels.Where(l => !labels.Contains(l.LabelId)))
+            foreach (var label in transaction.Labels.Where(l => !labels.Contains(l.LabelId)).ToArray())
             {
                 transaction.Labels.Remove(label);
             }
@@ -110,6 +217,21 @@ namespace MoneyBackend.Services.Services
                         LabelId = label
                     });
                 }
+            }
+        }
+
+        public async Task DeleteTransactionAsync(Guid transactionId)
+        {
+            var transaction = await _transactionRepository.AllTransactions(new TransactionQueryOptions
+            {
+                AsNoTracking = false,
+                TransactionId = transactionId
+            }).FirstOrDefaultAsync();
+            if (transaction != null)
+            {
+                transaction.DeletedAt = DateTimeOffset.Now;
+                _transactionRepository.Update(transaction);
+                await CommitAsync();
             }
         }
     }

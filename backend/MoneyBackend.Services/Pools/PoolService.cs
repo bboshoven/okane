@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using MoneyBackend.Constants;
 using MoneyBackend.Models.Pools;
 using MoneyBackend.Persistence.Context;
 using MoneyBackend.Persistence.Entities;
@@ -43,6 +44,129 @@ namespace MoneyBackend.Services.Pools
                 RecurringPools = await AllRecurringPoolsAsync(new RecurringPoolQueryOptions()),
                 Labels = (await _labelService.AllLabelsAsync(new LabelQueryOptions())).Select(i => i.Name).ToArray()
             };
+        }
+
+        public DateTimeOffset AddRecurrenceType(
+            DateTimeOffset at,
+            int recurrenceQuantity,
+            RecurrenceType recurrenceType)
+            => recurrenceType switch
+            {
+                RecurrenceType.Day => at.AddDays(recurrenceQuantity),
+                RecurrenceType.Week => at.AddDays(recurrenceQuantity * 7),
+                RecurrenceType.Month => at.AddMonths(recurrenceQuantity),
+                RecurrenceType.Year => at.AddMonths(recurrenceQuantity),
+                _ => at
+            };
+
+        public DateTimeOffset FirstAfterTime(
+           DateTimeOffset at,
+           DateTimeOffset after,
+           int recurrenceQuantity,
+           RecurrenceType recurrenceType)
+        {
+            if (after <= at)
+            {
+                return at;
+            }
+            switch (recurrenceType)
+            {
+                case RecurrenceType.Day:
+                    {
+                        var days = (int)Math.Ceiling((after - at).TotalDays);
+                        var result = at.AddDays(days);
+                        if (result < after)
+                        {
+                            result = result.AddDays(1);
+                        }
+                        return result;
+                    }
+                case RecurrenceType.Week:
+                    {
+                        var weeks = (int)Math.Ceiling((after - at).TotalDays / 7d);
+                        var result = at.AddDays(weeks * 7);
+                        if (result < after)
+                        {
+                            result = result.AddDays(7);
+                        }
+                        return result;
+                    }
+                case RecurrenceType.Month:
+                    {
+                        var months = (after.Year - at.Year) * 12 + after.Month - at.Month + (after.Day >= at.Day ? 0 : -1);
+                        var result = at.AddMonths(months);
+                        if (result < after)
+                        {
+                            result = result.AddMonths(1);
+                        }
+                        return result;
+                    }
+                case RecurrenceType.Year:
+                    {
+                        var years = (after.Year - at.Year - 1) +
+                            (((after.Month > at.Month) ||
+                            ((after.Month == at.Month) && (after.Day >= at.Day))) ? 1 : 0);
+                        var result = at.AddYears(years);
+                        if (result < after)
+                        {
+                            result = result.AddYears(1);
+                        }
+                        return result;
+                    }
+                default:
+                    {
+                        return at;
+                    }
+            };
+        }
+
+        public async Task GeneratePoolsAsync(DateTimeOffset? from = null, DateTimeOffset? until = null)
+        {
+            if (!from.HasValue)
+            {
+                from = DateTimeOffset.Now.AddDays(-2);
+            }
+            if (!until.HasValue)
+            {
+                until = DateTimeOffset.Now.AddMonths(12);
+            }
+            var recurringPools = await _recurringPoolRepository.AllRecurringPools(new RecurringPoolQueryOptions())
+                .Where(i => i.At <= until.Value)
+                .Include(i => i.Pools)
+                .Include(i => i.Labels)
+                .ToArrayAsync();
+            foreach (var recurringPool in recurringPools)
+            {
+                var loop = FirstAfterTime(recurringPool.At, from.Value, recurringPool.RecurrenceQuantity, recurringPool.RecurrenceType);
+                while (loop <= until.Value)
+                {
+                    var pool = recurringPool.Pools.FirstOrDefault(p => p.Until == loop);
+                    if (pool == null)
+                    {
+                        // var recurringNumber = recurringPool.Pools.OrderByDescending(p => p.Until).FirstOrDefault();
+                        pool = new Pool
+                        {
+                            Amount = recurringPool.Amount,
+                            EnvironmentId = EnvironmentId,
+                            Name = recurringPool.Name,
+                            RecurringPoolId = recurringPool.Id,
+                            Type = recurringPool.Type,
+                            Until = loop
+                        };
+                        foreach (var poolLabel in recurringPool.Labels.Select(l => new PoolLabel
+                        {
+                            LabelId = l.LabelId,
+                            PoolId = pool.Id
+                        }))
+                        {
+                            pool.Labels.Add(poolLabel);
+                        }
+                        _poolRepository.Add(pool);
+                    }
+                    loop = AddRecurrenceType(loop, recurringPool.RecurrenceQuantity, recurringPool.RecurrenceType);
+                }
+            }
+            await CommitAsync();
         }
 
         public async Task<PoolModel> AddPoolAsync(AddPoolModel addPoolModel)
@@ -208,7 +332,7 @@ namespace MoneyBackend.Services.Pools
         public async Task UpdateTransactionLabelsAsync(Pool pool, string[] labelModels)
         {
             var labels = await _labelService.AddLabels(labelModels);
-            foreach (var label in pool.Labels.Where(l => !labels.Contains(l.LabelId)))
+            foreach (var label in pool.Labels.Where(l => !labels.Contains(l.LabelId)).ToArray())
             {
                 pool.Labels.Remove(label);
             }

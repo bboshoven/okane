@@ -2,10 +2,11 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using MoneyBackend.Models.Labels;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace MoneyBackend.Models.Transactions
 {
+    [SwaggerSchema(Required = new[] { "amount", "description", "at", "labels" })]
     public class AddTransactionInputModel
     {
         [Required]
@@ -14,14 +15,18 @@ namespace MoneyBackend.Models.Transactions
         [Required]
         public string? Description { get; set; }
 
+        [Required]
         public DateTimeOffset? At { get; set; } = DateTimeOffset.Now;
 
         public Guid? PoolId { get; set; }
 
+        public string? DestinationAccountNumber { get; set; }
+
+        public Guid? DestinationAccountId { get; set; }
+
         public Guid? AccountId { get; set; }
 
-        public Guid? RecurringTransactionId { get; set; }
-
+        [Required]
         public IEnumerable<string> Labels { get; set; } = Enumerable.Empty<string>();
     }
 }

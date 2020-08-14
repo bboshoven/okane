@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using MoneyBackend.Models.Common;
 using MoneyBackend.Models.Pools;
 using MoneyBackend.Services.Models.Pools;
 using MoneyBackend.Services.Pools;
@@ -32,6 +33,12 @@ namespace MoneyBackend.Controllers
         public async Task<PoolOverviewViewModel> OverviewAsync()
         {
             return _mapper.Map<PoolOverviewModel, PoolOverviewViewModel>(await _poolService.OverviewAsync());
+        }
+
+        [HttpGet("generate")]
+        public async Task GeneratePoolsAsync(DateTimeOffset? from = null, DateTimeOffset? until = null)
+        {
+            await _poolService.GeneratePoolsAsync(from, until);
         }
 
         [HttpGet("recurring/all")]

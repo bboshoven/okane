@@ -18,7 +18,6 @@ using MoneyBackend.Options;
 using MoneyBackend.Persistence.Context;
 using MoneyBackend.Services;
 using MoneyBackend.Services.Options;
-using Newtonsoft.Json;
 
 namespace MoneyBackend
 {
@@ -91,14 +90,13 @@ namespace MoneyBackend
             });
 
 
-            Console.WriteLine(JsonConvert.SerializeObject(Configuration.GetSection("Hosting").Get<HostingOptions>()));
             services.AddDbContext<MoneyDbContext>(options =>
             {
                 options.UseLoggerFactory(MyLoggerFactory);
                 options.UseNpgsql(Configuration.GetConnectionString("MoneySql"), options =>
                 {
                     var hostingOptions = Configuration.GetSection("Hosting").Get<HostingOptions>();
-                    if (hostingOptions.PostgresOptions != null
+                    if (hostingOptions?.PostgresOptions != null
                         && hostingOptions.PostgresOptions.MajorVersion.HasValue
                         && hostingOptions.PostgresOptions.MinorVersion.HasValue)
                     {
@@ -125,7 +123,6 @@ namespace MoneyBackend
             });
 
 
-            Console.WriteLine("CORS: " + Configuration.GetSection("Hosting").Get<HostingOptions>().Cors.Aggregate((l, r) => $"{l},{r}"));
             services.AddCors(options =>
             {
                 options.AddPolicy("default", policy =>
@@ -139,8 +136,14 @@ namespace MoneyBackend
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+#pragma warning disable CA1822 // Mark members as static
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+#pragma warning restore CA1822 // Mark members as static
         {
+            if (app == null)
+            {
+                throw new ArgumentNullException(nameof(app));
+            }
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -154,10 +157,8 @@ namespace MoneyBackend
             }
             else
             {
-                using (var context = app.ApplicationServices.GetService<MoneyDbContext>())
-                {
-                    context.Database.Migrate();
-                }
+                using var context = app.ApplicationServices.GetService<MoneyDbContext>();
+                context.Database.Migrate();
             }
 
             app.UseForwardedHeaders();

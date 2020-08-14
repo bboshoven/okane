@@ -8,5 +8,7 @@ namespace MoneyBackend.Services.Repositories.Options
         public bool? IncludeDeleted { get; set; } = false;
 
         public Guid? RecurringPoolId { get; set; }
+
+        public bool? IncludeEndedAt { get; set; } = false;
     }
 }

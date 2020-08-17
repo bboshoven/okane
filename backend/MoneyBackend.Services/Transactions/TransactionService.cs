@@ -58,7 +58,7 @@ namespace MoneyBackend.Services.Transactions
                 Pools = (await _poolRepository.AllPools(new PoolQueryOptions
                 {
                     IncludeRecurringPool = null,
-                    After = DateTimeOffset.Now.AddDays(-2).Date
+                    After = DateTimeOffset.Now.AddMonths(-1).Date
                 }).OrderBy(p => p.Until).Select(p => new
                 {
                     p.Id,

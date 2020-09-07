@@ -19,6 +19,19 @@ namespace MoneyBackend.Services.Repositories.Extensions
             return pools.Where(i => !i.DeletedAt.HasValue);
         }
 
+        internal static IQueryable<Pool> WhereClosed(this IQueryable<Pool> pools, bool? includeClosed)
+        {
+            if (!includeClosed.HasValue)
+            {
+                return pools;
+            }
+            if (includeClosed.Value)
+            {
+                return pools.Where(i => i.ClosedAt.HasValue);
+            }
+            return pools.Where(i => !i.ClosedAt.HasValue);
+        }
+
         internal static IQueryable<Pool> WhereEnvironment(this IQueryable<Pool> pools, Guid? environmentId)
         {
             if (!environmentId.HasValue)

@@ -183,7 +183,8 @@ namespace MoneyBackend.Services.Pools
                 SplitQuantity = addPoolModel.SplitQuantity,
                 SplitType = addPoolModel.SplitType,
                 Type = addPoolModel.Type,
-                Until = addPoolModel.Until
+                Until = addPoolModel.Until,
+                ClosedAt = addPoolModel.Closed ? DateTimeOffset.Now : (DateTimeOffset?)null
             };
             _poolRepository.Add(pool);
             await UpdateTransactionLabelsAsync(pool, addPoolModel.Labels.ToArray());
@@ -200,6 +201,8 @@ namespace MoneyBackend.Services.Pools
             var pool = await _poolRepository.AllPools(new PoolQueryOptions
             {
                 PoolId = updatePoolModel.Id,
+                IncludeRecurringPool = null,
+                IncludeClosed = null,
                 AsNoTracking = false
             }).Include(i => i.Labels).FirstOrDefaultAsync();
             if (pool == null)
@@ -217,6 +220,14 @@ namespace MoneyBackend.Services.Pools
             pool.SplitType = updatePoolModel.SplitType;
             pool.Type = updatePoolModel.Type;
             pool.Until = updatePoolModel.Until;
+            if (pool.ClosedAt.HasValue && !updatePoolModel.Closed)
+            {
+                pool.ClosedAt = null;
+            }
+            else if (!pool.ClosedAt.HasValue && updatePoolModel.Closed)
+            {
+                pool.ClosedAt = DateTimeOffset.Now;
+            }
             _poolRepository.Update(pool);
             await UpdateTransactionLabelsAsync(pool, updatePoolModel.Labels.ToArray());
             await CommitAsync();
@@ -270,6 +281,8 @@ namespace MoneyBackend.Services.Pools
             var pool = await _poolRepository.AllPools(new PoolQueryOptions
             {
                 AsNoTracking = false,
+                IncludeRecurringPool = null,
+                IncludeClosed = null,
                 PoolId = poolId
             }).FirstOrDefaultAsync();
             if (pool != null)
@@ -351,10 +364,12 @@ namespace MoneyBackend.Services.Pools
 
         public async Task<PoolModel[]> AllPoolsAsync(PoolQueryOptions poolQueryOptions)
         {
-            return await _poolRepository
+            return (await _poolRepository
                 .AllPools(poolQueryOptions)
                 .Include(i => i.Labels)
                     .ThenInclude(i => i.Label)
+                .Include(i => i.Transactions)
+                .ToArrayAsync())
                 .Select(i => new PoolModel
                 {
                     Amount = i.Amount,
@@ -371,9 +386,13 @@ namespace MoneyBackend.Services.Pools
                     SplitQuantity = i.SplitQuantity,
                     SplitType = i.SplitType,
                     ScaleStartAmount = i.ScaleStartAmount,
-                    Labels = i.Labels.Select(l => l.Label.Name)
+                    Labels = i.Labels.Select(l => l.Label.Name),
+                    ClosedAt = i.ClosedAt,
+                    TransactionAmount = i.Transactions.Count > 0
+                        ? i.Transactions.Select(t => t.Amount).DefaultIfEmpty(0m).Sum()
+                        : (decimal?)null
                 })
-                .ToArrayAsync();
+                .ToArray();
         }
 
         public async Task<RecurringPoolModel[]> AllRecurringPoolsAsync(RecurringPoolQueryOptions recurringPoolQueryOptions)

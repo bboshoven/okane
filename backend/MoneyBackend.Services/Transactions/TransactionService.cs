@@ -135,6 +135,10 @@ namespace MoneyBackend.Services.Transactions
                 .ThenInclude(i => i.Label)
                 .FirstOrDefaultAsync();
                 labels.AddRange(pool.Labels.Select(l => l.Label.Name));
+                if (addTransaction.ClosePool.HasValue && addTransaction.ClosePool.Value && !pool.ClosedAt.HasValue)
+                {
+                    pool.ClosedAt = DateTimeOffset.Now;
+                }
             }
             await UpdateTransactionLabelsAsync(transaction, labels.Distinct().ToArray());
             if (addTransaction.DestinationAccountId.HasValue)
@@ -191,6 +195,10 @@ namespace MoneyBackend.Services.Transactions
                 .ThenInclude(i => i.Label)
                 .FirstOrDefaultAsync();
                 labels.AddRange(pool.Labels.Select(l => l.Label.Name));
+                if (updateTransaction.ClosePool.HasValue && updateTransaction.ClosePool.Value && !pool.ClosedAt.HasValue)
+                {
+                    pool.ClosedAt = DateTimeOffset.Now;
+                }
             }
             await UpdateTransactionLabelsAsync(transaction, labels.Distinct().ToArray());
             await CommitAsync();

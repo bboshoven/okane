@@ -39,6 +39,8 @@ namespace MoneyBackend.Persistence.Entities
 
         public decimal? ScaleStartAmount { get; set; }
 
+        public DateTimeOffset? ClosedAt { get; set; }
+
         public Environment Environment
         {
             get => _environment ?? throw new InvalidOperationException("Uninitialized property: " + nameof(Environment));

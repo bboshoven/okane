@@ -23,6 +23,8 @@ namespace MoneyBackend.Services.Models.Transactions
 
         public Guid AccountId { get; set; }
 
+        public bool? ClosePool { get; set; }
+
         public IEnumerable<string> Labels { get; set; } = Enumerable.Empty<string>();
     }
 }

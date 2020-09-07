@@ -32,6 +32,8 @@ namespace MoneyBackend.Models.Pools
 
         public decimal? ScaleStartAmount { get; set; }
 
+        public bool Closed { get; set; }
+
         public IEnumerable<string> Labels { get; set; } = Enumerable.Empty<string>();
     }
 }

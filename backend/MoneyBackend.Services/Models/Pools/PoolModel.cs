@@ -31,5 +31,9 @@ namespace MoneyBackend.Services.Models.Pools
         public decimal? ScaleStartAmount { get; set; }
 
         public IEnumerable<string> Labels { get; set; } = Enumerable.Empty<string>();
+
+        public DateTimeOffset? ClosedAt { get; set; }
+
+        public decimal? TransactionAmount { get; set; }
     }
 }

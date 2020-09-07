@@ -3,12 +3,11 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using MoneyBackend.Constants;
-using MoneyBackend.Models.Labels;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace MoneyBackend.Models.Pools
 {
-    [SwaggerSchema(Required = new[] { "name", "amount", "until", "scaleType", "type", "labels" })]
+    [SwaggerSchema(Required = new[] { "name", "amount", "until", "scaleType", "type", "labels", "closed" })]
     public class AddPoolInputModel
     {
         [Required]
@@ -35,6 +34,9 @@ namespace MoneyBackend.Models.Pools
         public ScaleType ScaleType { get; set; }
 
         public decimal? ScaleStartAmount { get; set; }
+
+        [Required]
+        public bool Closed { get; set; }
 
         [Required]
         public IEnumerable<string> Labels { get; set; } = Enumerable.Empty<string>();

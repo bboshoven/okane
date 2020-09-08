@@ -83,11 +83,12 @@ namespace MoneyBackend.Services.Pools
                     }
                 case RecurrenceType.Week:
                     {
-                        var weeks = (int)Math.Ceiling((after - at).TotalDays / 7d);
-                        var result = at.AddDays(weeks * 7);
+                        var factor = recurrenceQuantity * 7d;
+                        var weeks = (int)Math.Ceiling((after - at).TotalDays / factor);
+                        var result = at.AddDays(weeks * factor);
                         if (result < after)
                         {
-                            result = result.AddDays(7);
+                            result = result.AddDays(factor);
                         }
                         return result;
                     }

@@ -129,7 +129,10 @@ namespace MoneyBackend.Services.Transactions
                 var pool = await _poolRepository.AllPools(new PoolQueryOptions
                 {
                     IncludeRecurringPool = null,
-                    PoolId = addTransaction.PoolId.Value
+                    IncludeClosed = null,
+                    IncludeDeleted = null,
+                    PoolId = addTransaction.PoolId.Value,
+                    AsNoTracking = false
                 })
                 .Include(i => i.Labels)
                 .ThenInclude(i => i.Label)
@@ -189,7 +192,10 @@ namespace MoneyBackend.Services.Transactions
                 var pool = await _poolRepository.AllPools(new PoolQueryOptions
                 {
                     IncludeRecurringPool = null,
-                    PoolId = updateTransaction.PoolId.Value
+                    IncludeClosed = null,
+                    IncludeDeleted = null,
+                    PoolId = updateTransaction.PoolId.Value,
+                    AsNoTracking = false
                 })
                 .Include(i => i.Labels)
                 .ThenInclude(i => i.Label)

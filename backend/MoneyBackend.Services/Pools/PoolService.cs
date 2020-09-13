@@ -177,7 +177,7 @@ namespace MoneyBackend.Services.Pools
                 Amount = addPoolModel.Amount,
                 EnvironmentId = EnvironmentId,
                 Name = addPoolModel.Name,
-                RecurringPoolId = addPoolModel.RecurringPoolId,
+                //RecurringPoolId = addPoolModel.RecurringPoolId,
                 ScaleStartAmount = addPoolModel.ScaleStartAmount,
                 ScaleType = addPoolModel.ScaleType,
                 SplitFactorQuantity = addPoolModel.SplitFactorQuantity,
@@ -213,7 +213,7 @@ namespace MoneyBackend.Services.Pools
             pool.Amount = updatePoolModel.Amount;
             pool.EnvironmentId = EnvironmentId;
             pool.Name = updatePoolModel.Name;
-            pool.RecurringPoolId = updatePoolModel.RecurringPoolId;
+            //pool.RecurringPoolId = updatePoolModel.RecurringPoolId;
             pool.ScaleStartAmount = updatePoolModel.ScaleStartAmount;
             pool.ScaleType = updatePoolModel.ScaleType;
             pool.SplitFactorQuantity = updatePoolModel.SplitFactorQuantity;

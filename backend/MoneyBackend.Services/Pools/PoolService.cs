@@ -40,7 +40,7 @@ namespace MoneyBackend.Services.Pools
             return new PoolOverviewModel
             {
                 Pools = await AllPoolsAsync(new PoolQueryOptions()),
-                RecurringPools = await AllRecurringPoolsAsync(new RecurringPoolQueryOptions()),
+                RecurringPools = await AllRecurringPoolsAsync(new RecurringPoolQueryOptions { EndedAt = DateTime.UtcNow }),
                 Labels = (await _labelService.AllLabelsAsync(new LabelQueryOptions())).Select(i => i.Name).ToArray()
             };
         }
@@ -174,6 +174,10 @@ namespace MoneyBackend.Services.Pools
                 var loop = FirstAfterTime(recurringPool.At, from.Value, recurringPool.RecurrenceQuantity, recurringPool.RecurrenceType);
                 while (loop <= until.Value)
                 {
+                    if (recurringPool.EndedAt.HasValue && loop > recurringPool.EndedAt.Value)
+                    {
+                        break;
+                    }
                     var pool = recurringPool.Pools.FirstOrDefault(p => p.Until == loop);
                     if (pool == null)
                     {
@@ -214,6 +218,11 @@ namespace MoneyBackend.Services.Pools
             {
                 foreach (var pool in recurringPool.Pools)
                 {
+                    if (recurringPool.EndedAt.HasValue && pool.Until > recurringPool.EndedAt.Value)
+                    {
+                        pool.DeletedAt = DateTime.UtcNow;
+                        continue;
+                    }
                     if (!IsFactorOff(recurringPool.At, pool.Until, recurringPool.RecurrenceQuantity, recurringPool.RecurrenceType))
                     {
                         pool.DeletedAt = DateTime.UtcNow;

@@ -49,5 +49,14 @@ namespace MoneyBackend.Services.Repositories.Extensions
             }
             return recurringPools.Where(i => !i.EndedAt.HasValue);
         }
+
+        internal static IQueryable<RecurringPool> UntilEndedAt(this IQueryable<RecurringPool> recurringPools, DateTime? endedAt)
+        {
+            if (!endedAt.HasValue)
+            {
+                return recurringPools;
+            }
+            return recurringPools.Where(i => !i.EndedAt.HasValue || i.EndedAt > endedAt);
+        }
     }
 }

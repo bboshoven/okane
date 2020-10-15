@@ -23,6 +23,8 @@ namespace MoneyBackend.Models.Pools
         [Required]
         public DateTime At { get; set; }
 
+        public DateTime? EndedAt { get; set; }
+
         [Required]
         public int RecurrenceQuantity { get; set; }
 

@@ -21,6 +21,7 @@ namespace MoneyBackend.Services.Repositories
                 .WhereDeleted(recurringPoolQueryOptions.IncludeDeleted)
                 .WhereEnvironment(CurrentUser.EnvironmentId)
                 .WhereIncludeEndedAt(recurringPoolQueryOptions.IncludeEndedAt)
+                .UntilEndedAt(recurringPoolQueryOptions.EndedAt)
                 .WhereRecurringPool(recurringPoolQueryOptions.RecurringPoolId);
         }
     }

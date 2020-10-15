@@ -91,7 +91,8 @@ namespace MoneyBackend.Services.Users
             {
                 Id = Guid.NewGuid(),
                 Email = registerModel.UserName,
-                UserName = registerModel.UserName
+                UserName = registerModel.UserName,
+                SecurityStamp = Guid.NewGuid().ToString()
             };
             var registerUserResult = await _userManager.CreateAsync(user, registerModel.Password);
             var environment = new Persistence.Entities.Environment

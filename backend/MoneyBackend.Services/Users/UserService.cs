@@ -95,22 +95,22 @@ namespace MoneyBackend.Services.Users
                 SecurityStamp = Guid.NewGuid().ToString()
             };
             var registerUserResult = await _userManager.CreateAsync(user, registerModel.Password);
-            var environment = new Persistence.Entities.Environment
-            {
-                Purpose = "Home",
-                UserId = user.Id
-            };
-            await _userManager.AddClaimAsync(user, new System.Security.Claims.Claim(MoneyClaimTypes.EnvironmentId, environment.Id.ToString()));
-            _environmentRepository.Add(environment);
-            await CommitAsync();
             if (registerUserResult?.Succeeded == true)
             {
+                var environment = new Persistence.Entities.Environment
+                {
+                    Purpose = $"Environment for {registerModel.UserName}",
+                    UserId = user.Id
+                };
+                await _userManager.AddClaimAsync(user, new System.Security.Claims.Claim(MoneyClaimTypes.EnvironmentId, environment.Id.ToString()));
+                _environmentRepository.Add(environment);
+                await CommitAsync();
                 return new RegisterResultModel
                 {
                     UserId = user.Id
                 };
             }
-            throw new CustomException("Register failed");
+            throw new CustomException($"Register failed {registerUserResult.Errors.Select(e => e.Description).Aggregate((s, i) => $"{s}, {i}")}");
         }
 
         public async Task<string> CreateAccessTokenAsync(User user)

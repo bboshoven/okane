@@ -36,7 +36,7 @@ namespace MoneyBackend.Controllers
         }
 
         [HttpGet("generate")]
-        public async Task GeneratePoolsAsync(DateTimeOffset? from = null, DateTimeOffset? until = null)
+        public async Task GeneratePoolsAsync(DateTime? from = null, DateTime? until = null)
         {
             await _poolService.GeneratePoolsAsync(from, until);
         }

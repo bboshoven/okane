@@ -17,7 +17,7 @@ namespace MoneyBackend.Models.Pools
         public decimal Amount { get; set; }
 
         [Required]
-        public DateTimeOffset Until { get; set; }
+        public DateTime Until { get; set; }
 
         public int? SplitFactorQuantity { get; set; }
 

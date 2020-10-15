@@ -12,7 +12,7 @@ namespace MoneyBackend.Services.Models.Pools
 
         public decimal Amount { get; set; }
 
-        public DateTimeOffset Until { get; set; }
+        public DateTime Until { get; set; }
 
         public Guid? RecurringPoolId { get; set; }
 
@@ -32,7 +32,7 @@ namespace MoneyBackend.Services.Models.Pools
 
         public IEnumerable<string> Labels { get; set; } = Enumerable.Empty<string>();
 
-        public DateTimeOffset? ClosedAt { get; set; }
+        public DateTime? ClosedAt { get; set; }
 
         public decimal? TransactionAmount { get; set; }
     }

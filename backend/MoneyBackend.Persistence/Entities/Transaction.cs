@@ -18,7 +18,7 @@ namespace MoneyBackend.Persistence.Entities
 
         public decimal Amount { get; set; }
 
-        public DateTimeOffset At { get; set; }
+        public DateTime At { get; set; }
 
         public Guid? PoolId { get; set; }
 

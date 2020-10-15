@@ -16,7 +16,7 @@ namespace MoneyBackend.Models.Transactions
         public string? Description { get; set; }
 
         [Required]
-        public DateTimeOffset? At { get; set; } = DateTimeOffset.Now;
+        public DateTime? At { get; set; } = DateTime.UtcNow;
 
         public Guid? PoolId { get; set; }
 

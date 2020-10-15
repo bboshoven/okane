@@ -18,7 +18,7 @@ namespace MoneyBackend.Models.Pools
         public decimal Amount { get; set; }
 
         [Required]
-        public DateTimeOffset Until { get; set; }
+        public DateTime Until { get; set; }
 
         public int? SplitFactorQuantity { get; set; }
 
@@ -38,7 +38,7 @@ namespace MoneyBackend.Models.Pools
         [Required]
         public IEnumerable<string> Labels { get; set; } = Enumerable.Empty<string>();
 
-        public DateTimeOffset? ClosedAt { get; set; }
+        public DateTime? ClosedAt { get; set; }
 
         public decimal? TransactionAmount { get; set; }
     }

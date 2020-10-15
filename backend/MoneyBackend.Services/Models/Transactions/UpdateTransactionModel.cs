@@ -13,7 +13,7 @@ namespace MoneyBackend.Services.Models.Transactions
 
         public string Description { get; set; } = "-";
 
-        public DateTimeOffset? At { get; set; } = DateTimeOffset.Now;
+        public DateTime? At { get; set; } = DateTime.UtcNow;
 
         public Guid? PoolId { get; set; }
 

@@ -6,11 +6,11 @@ namespace MoneyBackend.Persistence.Entities
 {
     public class User : IdentityUser<Guid>
     {
-        public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.Now;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        public DateTimeOffset ChangedAt { get; set; }
+        public DateTime ChangedAt { get; set; } = DateTime.UtcNow;
 
-        public DateTimeOffset? DeletedAt { get; set; }
+        public DateTime? DeletedAt { get; set; }
 
         public ICollection<Environment> Environments { get; set; } = new HashSet<Environment>();
     }

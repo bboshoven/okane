@@ -31,7 +31,7 @@ namespace MoneyBackend.Services.Repositories.Common
         {
             if (entity is EntityBase entityBase)
             {
-                entityBase.ChangedAt = DateTimeOffset.Now;
+                entityBase.ChangedAt = DateTime.UtcNow;
             }
             if (!isTracked)
             {

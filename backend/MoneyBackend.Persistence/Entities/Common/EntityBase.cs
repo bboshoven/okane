@@ -6,10 +6,10 @@ namespace MoneyBackend.Persistence.Entities.Common
     {
         public Guid Id { get; set; } = Guid.NewGuid();
 
-        public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.Now;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        public DateTimeOffset ChangedAt { get; set; } = DateTimeOffset.Now;
+        public DateTime ChangedAt { get; set; } = DateTime.UtcNow;
 
-        public DateTimeOffset? DeletedAt { get; set; }
+        public DateTime? DeletedAt { get; set; }
     }
 }

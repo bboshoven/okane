@@ -11,11 +11,11 @@ namespace MoneyBackend.Models.Common
         public Guid Id { get; set; } = Guid.NewGuid();
 
         [Required]
-        public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.Now;
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         [Required]
-        public DateTimeOffset ChangedAt { get; set; } = DateTimeOffset.Now;
+        public DateTime ChangedAt { get; set; } = DateTime.Now;
 
-        public DateTimeOffset? DeletedAt { get; set; }
+        public DateTime? DeletedAt { get; set; }
     }
 }

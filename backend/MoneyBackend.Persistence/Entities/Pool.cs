@@ -19,7 +19,7 @@ namespace MoneyBackend.Persistence.Entities
 
         public decimal Amount { get; set; }
 
-        public DateTimeOffset Until { get; set; }
+        public DateTime Until { get; set; }
 
         public Guid? RecurringPoolId { get; set; }
 
@@ -39,7 +39,7 @@ namespace MoneyBackend.Persistence.Entities
 
         public decimal? ScaleStartAmount { get; set; }
 
-        public DateTimeOffset? ClosedAt { get; set; }
+        public DateTime? ClosedAt { get; set; }
 
         public Environment Environment
         {

@@ -14,9 +14,9 @@ namespace MoneyBackend.Models.Pools
 
         public decimal Amount { get; set; }
 
-        public DateTimeOffset At { get; set; }
+        public DateTime At { get; set; }
 
-        public DateTimeOffset? EndedAt { get; set; }
+        public DateTime? EndedAt { get; set; }
 
         public int RecurrenceQuantity { get; set; }
 

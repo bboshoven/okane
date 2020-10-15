@@ -14,7 +14,7 @@ namespace MoneyBackend.Models.Pools
 
         public decimal Amount { get; set; }
 
-        public DateTimeOffset Until { get; set; }
+        public DateTime Until { get; set; }
 
         public Guid? RecurringPoolId { get; set; }
 

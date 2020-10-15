@@ -50,7 +50,7 @@ namespace MoneyBackend.Services.Repositories.Extensions
             return pools.Where(i => i.Id == poolId.Value);
         }
 
-        internal static IQueryable<Pool> WhereUntilAfter(this IQueryable<Pool> pools, DateTimeOffset? after)
+        internal static IQueryable<Pool> WhereUntilAfter(this IQueryable<Pool> pools, DateTime? after)
         {
             if (!after.HasValue)
             {

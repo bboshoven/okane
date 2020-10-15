@@ -36,7 +36,17 @@ namespace MoneyBackend.Persistence.Context
                 throw new ArgumentNullException(nameof(modelBuilder));
             }
 
-            modelBuilder.Entity<User>(i => i.ToTable("User"));
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.ToTable("User");
+
+                entity.Property(i => i.DeletedAt)
+                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
+                entity.Property(i => i.ChangedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
+                entity.Property(i => i.CreatedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
+            });
             modelBuilder.Entity<IdentityRole<Guid>>(i => i.ToTable("Role"));
             modelBuilder.Entity<IdentityUserRole<Guid>>(i => i.ToTable("UserRole"));
             modelBuilder.Entity<IdentityUserLogin<Guid>>(i => i.ToTable("UserLogin"));
@@ -51,6 +61,13 @@ namespace MoneyBackend.Persistence.Context
                 entity.HasOne(i => i.Environment)
                     .WithMany(i => i.Accounts)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.Property(i => i.DeletedAt)
+                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
+                entity.Property(i => i.ChangedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
+                entity.Property(i => i.CreatedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
             });
 
             modelBuilder.Entity<Attachment>(entity =>
@@ -60,6 +77,13 @@ namespace MoneyBackend.Persistence.Context
                 entity.HasOne(i => i.Environment)
                     .WithMany(i => i.Attachments)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.Property(i => i.DeletedAt)
+                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
+                entity.Property(i => i.ChangedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
+                entity.Property(i => i.CreatedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
             });
 
             modelBuilder.Entity<Entities.Environment>(entity =>
@@ -69,6 +93,13 @@ namespace MoneyBackend.Persistence.Context
                 entity.HasOne(i => i.User)
                     .WithMany(i => i.Environments)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.Property(i => i.DeletedAt)
+                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
+                entity.Property(i => i.ChangedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
+                entity.Property(i => i.CreatedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
             });
 
             modelBuilder.Entity<Label>(entity =>
@@ -78,6 +109,13 @@ namespace MoneyBackend.Persistence.Context
                 entity.HasOne(i => i.Environment)
                     .WithMany(i => i.Labels)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.Property(i => i.DeletedAt)
+                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
+                entity.Property(i => i.ChangedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
+                entity.Property(i => i.CreatedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
             });
 
             modelBuilder.Entity<Pool>(entity =>
@@ -87,6 +125,18 @@ namespace MoneyBackend.Persistence.Context
                 entity.HasOne(i => i.RecurringPool)
                     .WithMany(i => i!.Pools)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.Property(i => i.ClosedAt)
+                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
+                entity.Property(i => i.Until)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
+
+                entity.Property(i => i.DeletedAt)
+                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
+                entity.Property(i => i.ChangedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
+                entity.Property(i => i.CreatedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
             });
 
             modelBuilder.Entity<RecurringPool>(entity =>
@@ -96,6 +146,18 @@ namespace MoneyBackend.Persistence.Context
                 entity.HasOne(i => i.Environment)
                     .WithMany(i => i.RecurringPools)
                     .OnDelete(DeleteBehavior.Cascade);
+
+                entity.Property(i => i.EndedAt)
+                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
+                entity.Property(i => i.At)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
+
+                entity.Property(i => i.DeletedAt)
+                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
+                entity.Property(i => i.ChangedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
+                entity.Property(i => i.CreatedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
             });
 
             modelBuilder.Entity<Transaction>(entity =>
@@ -113,6 +175,16 @@ namespace MoneyBackend.Persistence.Context
                 entity.HasOne(i => i.DestinationAccount)
                     .WithMany(i => i!.DestinationTransactions)
                     .OnDelete(DeleteBehavior.Restrict);
+
+                entity.Property(i => i.At)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
+
+                entity.Property(i => i.DeletedAt)
+                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
+                entity.Property(i => i.ChangedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
+                entity.Property(i => i.CreatedAt)
+                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
             });
 
             modelBuilder.Entity<TransactionAttachment>(entity =>

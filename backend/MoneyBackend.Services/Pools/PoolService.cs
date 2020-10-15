@@ -10,7 +10,6 @@ using MoneyBackend.Services.Common;
 using MoneyBackend.Services.Common.Interfaces;
 using MoneyBackend.Services.Exceptions;
 using MoneyBackend.Services.Labels;
-using MoneyBackend.Services.Models.Labels;
 using MoneyBackend.Services.Models.Pools;
 using MoneyBackend.Services.Repositories;
 using MoneyBackend.Services.Repositories.Options;
@@ -46,8 +45,8 @@ namespace MoneyBackend.Services.Pools
             };
         }
 
-        public DateTimeOffset AddRecurrenceType(
-            DateTimeOffset at,
+        public DateTime AddRecurrenceType(
+            DateTime at,
             int recurrenceQuantity,
             RecurrenceType recurrenceType)
             => recurrenceType switch
@@ -59,9 +58,9 @@ namespace MoneyBackend.Services.Pools
                 _ => at
             };
 
-        public DateTimeOffset FirstAfterTime(
-           DateTimeOffset at,
-           DateTimeOffset after,
+        public DateTime FirstAfterTime(
+           DateTime at,
+           DateTime after,
            int recurrenceQuantity,
            RecurrenceType recurrenceType)
         {
@@ -121,15 +120,49 @@ namespace MoneyBackend.Services.Pools
             };
         }
 
-        public async Task GeneratePoolsAsync(DateTimeOffset? from = null, DateTimeOffset? until = null)
+        public bool IsFactorOff(
+           DateTime from,
+           DateTime to,
+           int recurrenceQuantity,
+           RecurrenceType recurrenceType)
         {
+            switch (recurrenceType)
+            {
+                case RecurrenceType.Day:
+                    {
+                        return ((to - from).TotalDays % recurrenceQuantity) == 0;
+                    }
+                case RecurrenceType.Week:
+                    {
+                        var factor = recurrenceQuantity * 7d;
+                        return ((to - from).TotalDays % factor) == 0;
+                    }
+                case RecurrenceType.Month:
+                    {
+                        return to.Day == from.Day;
+                    }
+                case RecurrenceType.Year:
+                    {
+                        return to.Day == from.Day && to.Month == from.Month;
+                    }
+                default:
+                    {
+                        return true;
+                    }
+            };
+        }
+
+        public async Task GeneratePoolsAsync(DateTime? from = null, DateTime? until = null)
+        {
+            var today = DateTime.Now.Date;
+            today = DateTime.SpecifyKind(today, DateTimeKind.Utc);
             if (!from.HasValue)
             {
-                from = DateTimeOffset.Now.AddDays(-2);
+                from = today.AddDays(-2);// DateTime.UtcNow.Date.AddDays(-2);
             }
             if (!until.HasValue)
             {
-                until = DateTimeOffset.Now.AddMonths(12);
+                until = today.AddMonths(12);// DateTime.UtcNow.Date.AddMonths(12);
             }
             var recurringPools = await _recurringPoolRepository.AllRecurringPools(new RecurringPoolQueryOptions())
                 .Where(i => i.At <= until.Value)
@@ -168,6 +201,26 @@ namespace MoneyBackend.Services.Pools
                 }
             }
             await CommitAsync();
+            await CleanupPoolsAsync();
+        }
+
+        public async Task CleanupPoolsAsync()
+        {
+            var recurringPools = await _recurringPoolRepository.AllRecurringPools(new RecurringPoolQueryOptions { AsNoTracking = false })
+                .Include(i => i.Pools)
+                .Include(i => i.Labels)
+                .ToArrayAsync();
+            foreach (var recurringPool in recurringPools)
+            {
+                foreach (var pool in recurringPool.Pools)
+                {
+                    if (!IsFactorOff(recurringPool.At, pool.Until, recurringPool.RecurrenceQuantity, recurringPool.RecurrenceType))
+                    {
+                        pool.DeletedAt = DateTime.UtcNow;
+                    }
+                }
+            }
+            await CommitAsync();
         }
 
         public async Task<PoolModel> AddPoolAsync(AddPoolModel addPoolModel)
@@ -185,7 +238,7 @@ namespace MoneyBackend.Services.Pools
                 SplitType = addPoolModel.SplitType,
                 Type = addPoolModel.Type,
                 Until = addPoolModel.Until,
-                ClosedAt = addPoolModel.Closed ? DateTimeOffset.Now : (DateTimeOffset?)null
+                ClosedAt = addPoolModel.Closed ? DateTime.UtcNow : (DateTime?)null
             };
             _poolRepository.Add(pool);
             await UpdateTransactionLabelsAsync(pool, addPoolModel.Labels.ToArray());
@@ -227,7 +280,7 @@ namespace MoneyBackend.Services.Pools
             }
             else if (!pool.ClosedAt.HasValue && updatePoolModel.Closed)
             {
-                pool.ClosedAt = DateTimeOffset.Now;
+                pool.ClosedAt = DateTime.UtcNow;
             }
             _poolRepository.Update(pool);
             await UpdateTransactionLabelsAsync(pool, updatePoolModel.Labels.ToArray());
@@ -271,7 +324,7 @@ namespace MoneyBackend.Services.Pools
             }).FirstOrDefaultAsync();
             if (recurringPool != null)
             {
-                recurringPool.DeletedAt = DateTimeOffset.Now;
+                recurringPool.DeletedAt = DateTime.UtcNow;
                 _recurringPoolRepository.Update(recurringPool);
                 await CommitAsync();
             }
@@ -288,7 +341,7 @@ namespace MoneyBackend.Services.Pools
             }).FirstOrDefaultAsync();
             if (pool != null)
             {
-                pool.DeletedAt = DateTimeOffset.Now;
+                pool.DeletedAt = DateTime.UtcNow;
                 _poolRepository.Update(pool);
                 await CommitAsync();
             }
@@ -389,8 +442,8 @@ namespace MoneyBackend.Services.Pools
                     ScaleStartAmount = i.ScaleStartAmount,
                     Labels = i.Labels.Select(l => l.Label.Name),
                     ClosedAt = i.ClosedAt,
-                    TransactionAmount = i.Transactions.Count > 0
-                        ? i.Transactions.Select(t => t.Amount).DefaultIfEmpty(0m).Sum()
+                    TransactionAmount = i.Transactions.Count(t => !t.DeletedAt.HasValue) > 0
+                        ? i.Transactions.Where(t => !t.DeletedAt.HasValue).Select(t => t.Amount).DefaultIfEmpty(0m).Sum()
                         : (decimal?)null
                 })
                 .ToArray();
@@ -415,7 +468,7 @@ namespace MoneyBackend.Services.Pools
                     RecurrenceQuantity = i.RecurrenceQuantity,
                     RecurrenceType = i.RecurrenceType,
                     Type = i.Type,
-                    Labels = i.Labels.Select(l => l.Label.Name)
+                    Labels = i.Labels.Where(l => !l.Label.DeletedAt.HasValue).Select(l => l.Label.Name)
                 })
                 .ToArrayAsync();
         }

@@ -18,7 +18,7 @@ namespace MoneyBackend.Models.Transactions
         public decimal Amount { get; set; }
 
         [Required]
-        public DateTimeOffset At { get; set; }
+        public DateTime At { get; set; }
 
         public Guid? PoolId { get; set; }
 

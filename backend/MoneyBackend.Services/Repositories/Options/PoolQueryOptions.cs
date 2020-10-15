@@ -11,7 +11,7 @@ namespace MoneyBackend.Services.Repositories.Options
 
         public bool? IncludeRecurringPool { get; set; } = false;
 
-        public DateTimeOffset? After { get; set; }
+        public DateTime? After { get; set; }
 
         public bool? IncludeClosed { get; set; }
     }

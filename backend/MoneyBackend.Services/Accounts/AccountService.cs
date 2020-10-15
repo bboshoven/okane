@@ -115,7 +115,7 @@ namespace MoneyBackend.Services.Accounts
             }).FirstOrDefaultAsync();
             if (account != null && !account.Main)
             {
-                account.DeletedAt = DateTimeOffset.Now;
+                account.DeletedAt = DateTime.UtcNow;
                 _accountRepository.Update(account);
                 await CommitAsync();
             }

@@ -110,7 +110,7 @@ namespace MoneyBackend.Services.Users
                     UserId = user.Id
                 };
             }
-            throw new CustomException($"Register failed {registerUserResult.Errors.Select(e => e.Description).Aggregate((s, i) => $"{s}, {i}")}");
+            throw new CustomException($"Register failed {registerUserResult?.Errors.Select(e => e.Description).Aggregate((s, i) => $"{s}, {i}")}");
         }
 
         public async Task<string> CreateAccessTokenAsync(User user)

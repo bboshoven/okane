@@ -19,6 +19,7 @@ namespace MoneyBackend.Services.Repositories
         {
             return All(transactionQueryOptions)
                 .WhereDeleted(transactionQueryOptions.IncludeDeleted)
+                .WherePoolId(transactionQueryOptions.PoolId)
                 .WhereTransactionId(transactionQueryOptions.TransactionId)
                 .WhereEnvironment(CurrentUser.EnvironmentId);
         }

@@ -8,5 +8,7 @@ namespace MoneyBackend.Services.Repositories.Options
         public bool? IncludeDeleted { get; set; } = false;
 
         public Guid? TransactionId { get; set; }
+
+        public Guid? PoolId { get; set; }
     }
 }

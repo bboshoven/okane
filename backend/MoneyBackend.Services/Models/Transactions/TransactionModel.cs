@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using MoneyBackend.Services.Models.Common;
+using NodaTime;
 
 namespace MoneyBackend.Services.Models.Transactions
 {
@@ -11,7 +12,7 @@ namespace MoneyBackend.Services.Models.Transactions
 
         public decimal Amount { get; set; }
 
-        public DateTime At { get; set; }
+        public LocalDate At { get; set; }
 
         public Guid? PoolId { get; set; }
 
@@ -21,7 +22,7 @@ namespace MoneyBackend.Services.Models.Transactions
 
         public Guid? DestinationAccountId { get; set; }
 
-        public Guid? AccountId { get; set; }
+        public Guid AccountId { get; set; }
 
         public string? AccountName { get; set; }
 

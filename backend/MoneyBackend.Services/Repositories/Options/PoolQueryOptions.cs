@@ -1,5 +1,6 @@
 ﻿using System;
 using MoneyBackend.Services.Repositories.Options.Common;
+using NodaTime;
 
 namespace MoneyBackend.Services.Repositories.Options
 {
@@ -9,9 +10,7 @@ namespace MoneyBackend.Services.Repositories.Options
 
         public Guid? PoolId { get; set; }
 
-        public bool? IncludeRecurringPool { get; set; } = false;
-
-        public DateTime? After { get; set; }
+        public LocalDate? After { get; set; }
 
         public bool? IncludeClosed { get; set; }
     }

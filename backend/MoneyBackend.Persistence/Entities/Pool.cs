@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Security.Principal;
 using MoneyBackend.Constants;
 using MoneyBackend.Persistence.Entities.Common;
+using NodaTime;
 
 namespace MoneyBackend.Persistence.Entities
 {
@@ -19,27 +20,19 @@ namespace MoneyBackend.Persistence.Entities
 
         public decimal Amount { get; set; }
 
-        public DateTime Until { get; set; }
-
-        public Guid? RecurringPoolId { get; set; }
-
-        public RecurringPool? RecurringPool { get; set; }
+        public LocalDate StartsAt { get; set; }
 
         public Guid EnvironmentId { get; set; }
 
         public PoolType Type { get; set; }
 
-        public int? SplitFactorQuantity { get; set; }
-
-        public int? SplitQuantity { get; set; }
-
-        public RecurrenceType? SplitType { get; set; }
+        public Period? Period { get; set; }
 
         public ScaleType? ScaleType { get; set; }
 
         public decimal? ScaleStartAmount { get; set; }
 
-        public DateTime? ClosedAt { get; set; }
+        public LocalDate? ClosedAt { get; set; }
 
         public Environment Environment
         {

@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using MoneyBackend.Constants;
+using NodaTime;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace MoneyBackend.Models.Transactions
 {
-    [SwaggerSchema(Required = new[] { "id", "amount", "description", "at", "labels" })]
+    [SwaggerSchema(Required = new[] { "id", "amount", "description", "at", "accountId", "labels" })]
     public class UpdateTransactionInputModel
     {
         [Required]
@@ -20,11 +21,12 @@ namespace MoneyBackend.Models.Transactions
         public string? Description { get; set; }
 
         [Required]
-        public DateTime? At { get; set; } = DateTime.UtcNow;
+        public LocalDate? At { get; set; } = LocalDate.FromDateTime(DateTime.Now);
 
         public Guid? PoolId { get; set; }
 
-        public Guid? AccountId { get; set; }
+        [Required]
+        public Guid AccountId { get; set; }
 
         public string? DestinationAccountNumber { get; set; }
 

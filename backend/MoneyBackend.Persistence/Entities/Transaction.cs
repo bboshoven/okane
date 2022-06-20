@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using MoneyBackend.Persistence.Entities.Common;
+using NodaTime;
 
 namespace MoneyBackend.Persistence.Entities
 {
@@ -18,7 +19,7 @@ namespace MoneyBackend.Persistence.Entities
 
         public decimal Amount { get; set; }
 
-        public DateTime At { get; set; }
+        public LocalDate At { get; set; }
 
         public Guid? PoolId { get; set; }
 

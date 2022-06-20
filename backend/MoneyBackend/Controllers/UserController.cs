@@ -1,10 +1,8 @@
 ﻿using System.Threading.Tasks;
-using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
+using MoneyBackend.Extensions.User;
 using MoneyBackend.Models.User;
-using MoneyBackend.Services.Models.User;
 using MoneyBackend.Services.Users;
 
 namespace MoneyBackend.Controllers
@@ -14,30 +12,24 @@ namespace MoneyBackend.Controllers
     [AllowAnonymous]
     public class UserController : ControllerBase
     {
-        //private readonly ILogger<AccountController> _logger;
         private readonly UserService _accountService;
-        private readonly IMapper _mapper;
 
         public UserController(
-            //ILogger<AccountController> logger,
-            UserService accountService,
-            IMapper mapper)
+            UserService accountService)
         {
-            //_logger = logger;
             _accountService = accountService;
-            _mapper = mapper;
         }
 
         [HttpPost("signin")]
         public async Task<LoginResultViewModel> SignInAsync([FromBody] LoginInputModel login)
         {
-            return _mapper.Map<LoginResultViewModel>(await _accountService.SignInAsync(_mapper.Map<LoginModel>(login)));
+            return (await _accountService.SignInAsync(login.AsLoginInputModel())).AsLoginResultViewModel();
         }
 
         [HttpPost("register")]
         public async Task<RegisterResultViewModel> RegisterAsync([FromBody] RegisterInputModel registerInputModel)
         {
-            return _mapper.Map<RegisterResultViewModel>(await _accountService.RegisterAsync(_mapper.Map<RegisterModel>(registerInputModel)));
+            return (await _accountService.RegisterAsync(registerInputModel.AsRegisterInputModel())).AsRegisterResultViewModel();
         }
     }
 }

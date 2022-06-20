@@ -21,7 +21,6 @@ namespace MoneyBackend.Persistence.Context
         public DbSet<Entities.Environment> Environment { get; set; } = null!;
         public DbSet<Label> Label { get; set; } = null!;
         public DbSet<Pool> Pool { get; set; } = null!;
-        public DbSet<RecurringPool> RecurringPool { get; set; } = null!;
         public DbSet<Transaction> Transaction { get; set; } = null!;
         public DbSet<TransactionAttachment> TransactionAttachment { get; set; } = null!;
         public DbSet<TransactionLabel> TransactionLabel { get; set; } = null!;
@@ -122,36 +121,6 @@ namespace MoneyBackend.Persistence.Context
             {
                 entity.ToTable("Pool");
 
-                entity.HasOne(i => i.RecurringPool)
-                    .WithMany(i => i!.Pools)
-                    .OnDelete(DeleteBehavior.Cascade);
-
-                entity.Property(i => i.ClosedAt)
-                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
-                entity.Property(i => i.Until)
-                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
-
-                entity.Property(i => i.DeletedAt)
-                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
-                entity.Property(i => i.ChangedAt)
-                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
-                entity.Property(i => i.CreatedAt)
-                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
-            });
-
-            modelBuilder.Entity<RecurringPool>(entity =>
-            {
-                entity.ToTable("RecurringPool");
-
-                entity.HasOne(i => i.Environment)
-                    .WithMany(i => i.RecurringPools)
-                    .OnDelete(DeleteBehavior.Cascade);
-
-                entity.Property(i => i.EndedAt)
-                    .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
-                entity.Property(i => i.At)
-                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
-
                 entity.Property(i => i.DeletedAt)
                     .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
                 entity.Property(i => i.ChangedAt)
@@ -175,9 +144,6 @@ namespace MoneyBackend.Persistence.Context
                 entity.HasOne(i => i.DestinationAccount)
                     .WithMany(i => i!.DestinationTransactions)
                     .OnDelete(DeleteBehavior.Restrict);
-
-                entity.Property(i => i.At)
-                    .HasConversion(i => i, i => DateTime.SpecifyKind(i, DateTimeKind.Utc));
 
                 entity.Property(i => i.DeletedAt)
                     .HasConversion(i => i, i => i.HasValue ? DateTime.SpecifyKind(i.Value, DateTimeKind.Utc) : i);
@@ -229,21 +195,6 @@ namespace MoneyBackend.Persistence.Context
 
                 entity.HasOne(i => i.Label)
                     .WithMany(i => i.Pools)
-                    .OnDelete(DeleteBehavior.Cascade);
-            });
-
-            modelBuilder.Entity<RecurringPoolLabel>(entity =>
-            {
-                entity.ToTable("RecurringPoolLabel");
-
-                entity.HasKey(i => new { i.LabelId, i.RecurringPoolId });
-
-                entity.HasOne(i => i.RecurringPool)
-                    .WithMany(i => i.Labels)
-                    .OnDelete(DeleteBehavior.Cascade);
-
-                entity.HasOne(i => i.Label)
-                    .WithMany(i => i.RecurringPools)
                     .OnDelete(DeleteBehavior.Cascade);
             });
         }

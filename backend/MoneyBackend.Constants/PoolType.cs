@@ -3,7 +3,7 @@
     public enum PoolType
     {
         Expense,
-        Income,
-        Savings
+        Savings,
+        Income
     }
 }

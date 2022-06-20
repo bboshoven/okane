@@ -20,7 +20,6 @@ namespace MoneyBackend.Services.Repositories
             return All(poolQueryOptions)
                 .WhereDeleted(poolQueryOptions.IncludeDeleted)
                 .WhereEnvironment(CurrentUser.EnvironmentId)
-                .WhereIncludeRecurringPool(poolQueryOptions.IncludeRecurringPool)
                 .WherePool(poolQueryOptions.PoolId)
                 .WhereUntilAfter(poolQueryOptions.After);
         }

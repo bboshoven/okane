@@ -15,6 +15,7 @@ using MoneyBackend.Services.Labels;
 using MoneyBackend.Constants;
 using System.Collections.Generic;
 using MoneyBackend.Services.Models.Common;
+using NodaTime;
 
 namespace MoneyBackend.Services.Transactions
 {
@@ -22,7 +23,6 @@ namespace MoneyBackend.Services.Transactions
     {
         private readonly TransactionRepository _transactionRepository;
         private readonly LabelService _labelService;
-        private readonly RecurringPoolRepository _recurringPoolRepository;
         private readonly PoolRepository _poolRepository;
         private readonly AccountRepository _accountRepository;
 
@@ -31,14 +31,12 @@ namespace MoneyBackend.Services.Transactions
             IUserContext userContext,
             TransactionRepository transactionRepository,
             PoolRepository poolRepository,
-            RecurringPoolRepository recurringPoolRepository,
             LabelService labelService,
             AccountRepository accountRepository)
             : base(moneyDbContext, userContext)
         {
             _transactionRepository = transactionRepository;
             _labelService = labelService;
-            _recurringPoolRepository = recurringPoolRepository;
             _poolRepository = poolRepository;
             _accountRepository = accountRepository;
         }
@@ -57,20 +55,19 @@ namespace MoneyBackend.Services.Transactions
                 .ToArrayAsync(),
                 Pools = (await _poolRepository.AllPools(new PoolQueryOptions
                 {
-                    IncludeRecurringPool = null,
-                    After = DateTime.UtcNow.AddMonths(-1).Date
-                }).OrderBy(p => p.Until).Select(p => new
+                    After = LocalDate.FromDateTime(DateTime.Now).PlusMonths(1)
+                }).OrderBy(p => p.StartsAt).Select(p => new
                 {
                     p.Id,
                     Label = p.Name,
-                    p.Until,
+                    p.StartsAt,
                     Entity = DropdownEntityType.Pool
                 }).ToArrayAsync()).Select(i =>
                 {
-                    return new Models.Common.DropdownModel
+                    return new DropdownModel
                     {
                         Id = i.Id,
-                        Label = $"{i.Label} {i.Until:dd-MM-yyyy}",
+                        Label = $"{i.Label} {i.StartsAt:dd-MM-yyyy}",
                         Entity = i.Entity
                     };
                 }),
@@ -107,13 +104,13 @@ namespace MoneyBackend.Services.Transactions
                 .ToArrayAsync();
         }
 
-        public async Task<TransactionModel> AddTransactionAsync(AddTransactionModel addTransaction)
+        public async Task<TransactionModel?> AddTransactionAsync(AddTransactionModel addTransaction)
         {
             var transaction = new Transaction
             {
                 AccountId = addTransaction.AccountId,
                 Amount = addTransaction.Amount,
-                At = addTransaction.At ?? DateTime.UtcNow,
+                At = addTransaction.At ?? LocalDate.FromDateTime(DateTime.Now),
                 Description = addTransaction.Description,
                 EnvironmentId = EnvironmentId,
                 PoolId = addTransaction.PoolId,
@@ -128,7 +125,6 @@ namespace MoneyBackend.Services.Transactions
             {
                 var pool = await _poolRepository.AllPools(new PoolQueryOptions
                 {
-                    IncludeRecurringPool = null,
                     IncludeClosed = null,
                     IncludeDeleted = null,
                     PoolId = addTransaction.PoolId.Value,
@@ -137,10 +133,13 @@ namespace MoneyBackend.Services.Transactions
                 .Include(i => i.Labels)
                 .ThenInclude(i => i.Label)
                 .FirstOrDefaultAsync();
-                labels.AddRange(pool.Labels.Select(l => l.Label.Name));
-                if (addTransaction.ClosePool.HasValue && addTransaction.ClosePool.Value && !pool.ClosedAt.HasValue)
+                if (pool != null)
                 {
-                    pool.ClosedAt = DateTime.UtcNow;
+                    labels.AddRange(pool.Labels.Select(l => l.Label.Name));
+                    if (addTransaction.ClosePool.HasValue && addTransaction.ClosePool.Value && !pool.ClosedAt.HasValue)
+                    {
+                        pool.ClosedAt = LocalDate.FromDateTime(DateTime.Now);
+                    }
                 }
             }
             await UpdateTransactionLabelsAsync(transaction, labels.Distinct().ToArray());
@@ -150,7 +149,7 @@ namespace MoneyBackend.Services.Transactions
                 {
                     AccountId = addTransaction.DestinationAccountId.Value,
                     Amount = addTransaction.Amount * -1,
-                    At = addTransaction.At ?? DateTime.UtcNow,
+                    At = addTransaction.At ?? LocalDate.FromDateTime(DateTime.Now),
                     Description = addTransaction.Description,
                     EnvironmentId = EnvironmentId,
                     PoolId = addTransaction.PoolId,
@@ -166,7 +165,7 @@ namespace MoneyBackend.Services.Transactions
             })).FirstOrDefault();
         }
 
-        public async Task<TransactionModel> UpdateTransactionAsync(UpdateTransactionModel updateTransaction)
+        public async Task<TransactionModel?> UpdateTransactionAsync(UpdateTransactionModel updateTransaction)
         {
             var transaction = await _transactionRepository.AllTransactions(new TransactionQueryOptions
             {
@@ -179,7 +178,7 @@ namespace MoneyBackend.Services.Transactions
             }
 
             transaction.Amount = updateTransaction.Amount;
-            transaction.At = updateTransaction.At ?? DateTime.UtcNow;
+            transaction.At = updateTransaction.At ?? LocalDate.FromDateTime(DateTime.Now);
             transaction.Description = updateTransaction.Description;
             transaction.PoolId = updateTransaction.PoolId;
             transaction.DestinationAccountId = updateTransaction.DestinationAccountId;
@@ -191,7 +190,6 @@ namespace MoneyBackend.Services.Transactions
             {
                 var pool = await _poolRepository.AllPools(new PoolQueryOptions
                 {
-                    IncludeRecurringPool = null,
                     IncludeClosed = null,
                     IncludeDeleted = null,
                     PoolId = updateTransaction.PoolId.Value,
@@ -200,10 +198,13 @@ namespace MoneyBackend.Services.Transactions
                 .Include(i => i.Labels)
                 .ThenInclude(i => i.Label)
                 .FirstOrDefaultAsync();
-                labels.AddRange(pool.Labels.Select(l => l.Label.Name));
-                if (updateTransaction.ClosePool.HasValue && updateTransaction.ClosePool.Value && !pool.ClosedAt.HasValue)
+                if (pool != null)
                 {
-                    pool.ClosedAt = DateTime.UtcNow;
+                    labels.AddRange(pool.Labels.Select(l => l.Label.Name));
+                    if (updateTransaction.ClosePool.HasValue && updateTransaction.ClosePool.Value && !pool.ClosedAt.HasValue)
+                    {
+                        pool.ClosedAt = LocalDate.FromDateTime(DateTime.Now);
+                    }
                 }
             }
             await UpdateTransactionLabelsAsync(transaction, labels.Distinct().ToArray());

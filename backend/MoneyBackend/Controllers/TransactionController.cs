@@ -1,11 +1,10 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using MoneyBackend.Extensions.Transactions;
 using MoneyBackend.Models.Transactions;
-using MoneyBackend.Services.Models.Transactions;
-using MoneyBackend.Services.Pools;
 using MoneyBackend.Services.Repositories.Options;
 using MoneyBackend.Services.Transactions;
 
@@ -17,43 +16,39 @@ namespace MoneyBackend.Controllers
     {
         private readonly ILogger<TransactionController> _logger;
         private readonly TransactionService _transactionService;
-        private readonly PoolService _poolService;
-        private readonly IMapper _mapper;
 
         public TransactionController(
             ILogger<TransactionController> logger,
-            TransactionService transactionService,
-            PoolService poolService,
-            IMapper mapper)
+            TransactionService transactionService)
         {
             _logger = logger;
             _transactionService = transactionService;
-            _poolService = poolService;
-            _mapper = mapper;
         }
 
         [HttpGet("overview")]
         public async Task<TransactionOverviewViewModel> OverviewAsync()
         {
-            return _mapper.Map<TransactionOverviewModel, TransactionOverviewViewModel>(await _transactionService.OverviewAsync());
+            return (await _transactionService.OverviewAsync()).AsTransactionOverviewViewModel();
         }
 
-        [HttpGet("all")]
+        [HttpGet("")]
         public async Task<TransactionViewModel[]> AllTransactionsAsync([FromQuery] TransactionQueryOptions transactionQueryOptions)
         {
-            return _mapper.Map<TransactionModel[], TransactionViewModel[]>(await _transactionService.AllTransactionsAsync(transactionQueryOptions));
+            return (await _transactionService.AllTransactionsAsync(transactionQueryOptions))
+                .Select(t => t.AsTransactionViewModel())
+                .ToArray();
         }
 
         [HttpPost("add")]
-        public async Task<TransactionViewModel> AddTransactionAsync([FromBody] AddTransactionInputModel transaction)
+        public async Task<TransactionViewModel?> AddTransactionAsync([FromBody] AddTransactionInputModel transaction)
         {
-            return _mapper.Map<TransactionViewModel>(await _transactionService.AddTransactionAsync(_mapper.Map<AddTransactionModel>(transaction)));
+            return (await _transactionService.AddTransactionAsync(transaction.AsAddTransactionModel()))?.AsTransactionViewModel();
         }
 
         [HttpPut("update")]
-        public async Task<TransactionViewModel> UpdateTransactionAsync([FromBody] UpdateTransactionInputModel transaction)
+        public async Task<TransactionViewModel?> UpdateTransactionAsync([FromBody] UpdateTransactionInputModel transaction)
         {
-            return _mapper.Map<TransactionViewModel>(await _transactionService.UpdateTransactionAsync(_mapper.Map<UpdateTransactionModel>(transaction)));
+            return (await _transactionService.UpdateTransactionAsync(transaction.AsUpdateTransactionModel()))?.AsTransactionViewModel();
         }
 
         [HttpDelete("delete/{id}")]

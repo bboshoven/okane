@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using MoneyBackend.Constants;
-using MoneyBackend.Models.Labels;
+using NodaTime;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace MoneyBackend.Models.Pools
 {
-    [SwaggerSchema(Required = new[] { "name", "amount", "until", "scaleType", "id", "type", "labels", "closed" })]
+    [SwaggerSchema(Required = new[] { "name", "amount", "startsAt", "scaleType", "id", "type", "labels", "closed" })]
     public class UpdatePoolInputModel
     {
         [Required]
@@ -21,18 +21,14 @@ namespace MoneyBackend.Models.Pools
         public decimal Amount { get; set; }
 
         [Required]
-        public DateTime Until { get; set; }
+        public LocalDate StartsAt { get; set; }
 
-        public int? SplitFactorQuantity { get; set; }
-
-        public Guid? RecurringPoolId { get; set; }
+        public LocalDate? EndsAt { get; set; }
 
         [Required]
         public PoolType Type { get; set; }
 
-        public int? SplitQuantity { get; set; }
-
-        public RecurrenceType? SplitType { get; set; }
+        public Period? Period { get; set; }
 
         [Required]
         public ScaleType ScaleType { get; set; }

@@ -11,7 +11,5 @@ namespace MoneyBackend.Services.Models.Dashboard
         public IEnumerable<AccountTotalsModel> Accounts { get; set; } = Enumerable.Empty<AccountTotalsModel>();
 
         public IEnumerable<PoolModel> Pools { get; set; } = Enumerable.Empty<PoolModel>();
-
-        public IEnumerable<RecurringPoolModel> RecurringPools { get; set; } = Enumerable.Empty<RecurringPoolModel>();
     }
 }

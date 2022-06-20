@@ -8,8 +8,6 @@ namespace MoneyBackend.Services.Models.Pools
     {
         public IEnumerable<PoolModel> Pools { get; set; } = Enumerable.Empty<PoolModel>();
 
-        public IEnumerable<RecurringPoolModel> RecurringPools { get; set; } = Enumerable.Empty<RecurringPoolModel>();
-
         public IEnumerable<string> Labels { get; set; } = Enumerable.Empty<string>();
     }
 }

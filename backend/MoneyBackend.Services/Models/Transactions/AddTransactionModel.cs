@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using MoneyBackend.Services.Models.Labels;
+using NodaTime;
 
 namespace MoneyBackend.Services.Models.Transactions
 {
@@ -11,11 +12,9 @@ namespace MoneyBackend.Services.Models.Transactions
 
         public string Description { get; set; } = "-";
 
-        public DateTime? At { get; set; } = DateTime.UtcNow;
+        public LocalDate? At { get; set; } = LocalDate.FromDateTime(DateTime.Now);
 
         public Guid? PoolId { get; set; }
-
-        public Guid? RecurringPoolId { get; set; }
 
         public string? DestinationAccountNumber { get; set; }
 

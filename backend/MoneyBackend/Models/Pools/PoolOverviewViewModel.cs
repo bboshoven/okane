@@ -5,14 +5,11 @@ using Swashbuckle.AspNetCore.Annotations;
 
 namespace MoneyBackend.Models.Pools
 {
-    [SwaggerSchema(Required = new[] { "pools", "recurringPools", "labels" })]
+    [SwaggerSchema(Required = new[] { "pools", "labels" })]
     public class PoolOverviewViewModel
     {
         [Required]
         public IEnumerable<PoolViewModel> Pools { get; set; } = Enumerable.Empty<PoolViewModel>();
-
-        [Required]
-        public IEnumerable<RecurringPoolViewModel> RecurringPools { get; set; } = Enumerable.Empty<RecurringPoolViewModel>();
 
         [Required]
         public IEnumerable<string> Labels { get; set; } = Enumerable.Empty<string>();

@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Text;
-using AutoMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -18,6 +17,8 @@ using MoneyBackend.Options;
 using MoneyBackend.Persistence.Context;
 using MoneyBackend.Services;
 using MoneyBackend.Services.Options;
+using NodaTime;
+using NodaTime.Serialization.SystemTextJson;
 
 namespace MoneyBackend
 {
@@ -37,8 +38,6 @@ namespace MoneyBackend
         public void ConfigureServices(IServiceCollection services)
         {
             services.Configure<JwtSettings>(Configuration.GetSection(nameof(JwtSettings)));
-
-            services.AddAutoMapper(typeof(Startup).Assembly);
 
             services.AddIdentity<Persistence.Entities.User, IdentityRole<Guid>>(options =>
             {
@@ -80,12 +79,15 @@ namespace MoneyBackend
 
             services.AddSwaggerGen(options =>
             {
+                options.DescribeAllParametersInCamelCase();
                 options.EnableAnnotations();
             });
 
             services.AddControllers().AddJsonOptions(o =>
             {
                 o.JsonSerializerOptions.IgnoreNullValues = true;
+                o.JsonSerializerOptions.ConfigureForNodaTime(DateTimeZoneProviders.Tzdb);
+                o.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
                 o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
             });
 
@@ -95,6 +97,7 @@ namespace MoneyBackend
                 options.UseLoggerFactory(MyLoggerFactory);
                 options.UseNpgsql(Configuration.GetConnectionString("MoneySql"), options =>
                 {
+                    options.UseNodaTime();
                     var hostingOptions = Configuration.GetSection("Hosting").Get<HostingOptions>();
                     if (hostingOptions?.PostgresOptions != null
                         && hostingOptions.PostgresOptions.MajorVersion.HasValue
@@ -157,7 +160,7 @@ namespace MoneyBackend
             }
             else
             {
-                using var context = app.ApplicationServices.GetService<MoneyDbContext>();
+                using var context = app.ApplicationServices.GetRequiredService<MoneyDbContext>();
                 context.Database.Migrate();
             }
 

@@ -22,7 +22,6 @@ namespace MoneyBackend.Services
             services.AddScoped<UserRepository>();
             services.AddScoped<AccountRepository>();
             services.AddScoped<PoolRepository>();
-            services.AddScoped<RecurringPoolRepository>();
             services.AddScoped<LabelRepository>();
 
             services.AddScoped<UserService>();

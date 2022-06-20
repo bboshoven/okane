@@ -45,8 +45,7 @@ namespace MoneyBackend.Services.Dashboard
                     Number = a.Number,
                     Total = a.Transactions.Where(t => !t.DeletedAt.HasValue).Select(t => t.Amount).DefaultIfEmpty(0m).Sum()
                 }),
-                Pools = await _poolService.AllPoolsAsync(new PoolQueryOptions()),
-                RecurringPools = await _poolService.AllRecurringPoolsAsync(new RecurringPoolQueryOptions())
+                Pools = await _poolService.AllPoolsAsync(new PoolQueryOptions())
             };
         }
     }

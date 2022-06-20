@@ -29,8 +29,6 @@ namespace MoneyBackend.Persistence.Entities
 
         public ICollection<Account> Accounts { get; set; } = new HashSet<Account>();
 
-        public ICollection<RecurringPool> RecurringPools { get; set; } = new HashSet<RecurringPool>();
-
         public ICollection<Attachment> Attachments { get; set; } = new HashSet<Attachment>();
 
         public ICollection<Label> Labels { get; set; } = new HashSet<Label>();

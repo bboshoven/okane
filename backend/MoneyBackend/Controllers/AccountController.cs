@@ -1,10 +1,10 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
+using MoneyBackend.Extensions.Account;
 using MoneyBackend.Models.Account;
 using MoneyBackend.Services.Accounts;
-using MoneyBackend.Services.Models.Account;
 using MoneyBackend.Services.Repositories.Options;
 
 namespace MoneyBackend.Controllers
@@ -14,32 +14,31 @@ namespace MoneyBackend.Controllers
     public class AccountController : ControllerBase
     {
         private readonly AccountService _accountService;
-        private readonly IMapper _mapper;
 
         public AccountController(
-            AccountService accountService,
-            IMapper mapper)
+            AccountService accountService)
         {
             _accountService = accountService;
-            _mapper = mapper;
         }
 
         [HttpGet("all")]
         public async Task<AccountViewModel[]> AllAccountsAsync([FromQuery] AccountQueryOptions accountQueryOptions)
         {
-            return _mapper.Map<AccountModel[], AccountViewModel[]>(await _accountService.AllAccountsAsync(accountQueryOptions));
+            return (await _accountService.AllAccountsAsync(accountQueryOptions))
+                .Select(i => i.AsAccountViewModel())
+                .ToArray();
         }
 
         [HttpPost("add")]
         public async Task<AccountViewModel> AddAccountAsync([FromBody] AddAccountInputModel account)
         {
-            return _mapper.Map<AccountViewModel>(await _accountService.AddAccountAsync(_mapper.Map<AddAccountModel>(account)));
+            return (await _accountService.AddAccountAsync(account.AsAddAccountModel())).AsAccountViewModel();
         }
 
         [HttpPut("update")]
         public async Task<AccountViewModel> UpdateAccountAsync([FromBody] UpdateAccountInputModel account)
         {
-            return _mapper.Map<AccountViewModel>(await _accountService.UpdateAccountAsync(_mapper.Map<UpdateAccountModel>(account)));
+            return (await _accountService.UpdateAccountAsync(account.AsUpdateAccountModel())).AsAccountViewModel();
         }
 
         [HttpDelete("delete/{id}")]

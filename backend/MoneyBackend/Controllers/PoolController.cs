@@ -1,11 +1,10 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using MoneyBackend.Models.Common;
+using MoneyBackend.Extensions.Pools;
 using MoneyBackend.Models.Pools;
-using MoneyBackend.Services.Models.Pools;
 using MoneyBackend.Services.Pools;
 using MoneyBackend.Services.Repositories.Options;
 
@@ -17,71 +16,38 @@ namespace MoneyBackend.Controllers
     {
         private readonly ILogger<PoolController> _logger;
         private readonly PoolService _poolService;
-        private readonly IMapper _mapper;
 
         public PoolController(
             ILogger<PoolController> logger,
-            PoolService poolService,
-            IMapper mapper)
+            PoolService poolService)
         {
             _logger = logger;
             _poolService = poolService;
-            _mapper = mapper;
         }
 
         [HttpGet("overview")]
         public async Task<PoolOverviewViewModel> OverviewAsync()
         {
-            return _mapper.Map<PoolOverviewModel, PoolOverviewViewModel>(await _poolService.OverviewAsync());
+            return (await _poolService.OverviewAsync()).AsPoolOverviewViewModel();
         }
 
-        [HttpGet("generate")]
-        public async Task GeneratePoolsAsync(DateTime? from = null, DateTime? until = null)
-        {
-            await _poolService.GeneratePoolsAsync(from, until);
-        }
-
-        [HttpGet("recurring/all")]
-        public async Task<RecurringPoolViewModel[]> AllPoolsAsync([FromQuery] RecurringPoolQueryOptions recurringPoolQueryOptions)
-        {
-            return _mapper.Map<RecurringPoolModel[], RecurringPoolViewModel[]>(await _poolService.AllRecurringPoolsAsync(recurringPoolQueryOptions));
-        }
-
-        [HttpGet("all")]
+        [HttpGet("")]
         public async Task<PoolViewModel[]> AllPoolsAsync([FromQuery] PoolQueryOptions poolQueryOptions)
         {
-            return _mapper.Map<PoolModel[], PoolViewModel[]>(await _poolService.AllPoolsAsync(poolQueryOptions));
+            return (await _poolService.AllPoolsAsync(poolQueryOptions)).Select(i => i.AsPoolViewModel()).ToArray();
         }
 
         [HttpPost("add")]
-        public async Task<PoolViewModel> AddPoolAsync([FromBody] AddPoolInputModel addPoolInputModel)
+        public async Task<PoolViewModel?> AddPoolAsync([FromBody] AddPoolInputModel addPoolInputModel)
         {
-            return _mapper.Map<PoolViewModel>(await _poolService.AddPoolAsync(_mapper.Map<AddPoolModel>(addPoolInputModel)));
+            var result = (await _poolService.AddPoolAsync(addPoolInputModel.AsAddPoolInputModel()))?.AsPoolViewModel();
+            return result;
         }
 
         [HttpPut("update")]
-        public async Task<PoolViewModel> UpdatePoolAsync([FromBody] UpdatePoolInputModel updatePoolInputModel)
+        public async Task<PoolViewModel?> UpdatePoolAsync([FromBody] UpdatePoolInputModel updatePoolInputModel)
         {
-            return _mapper.Map<PoolViewModel>(await _poolService.UpdatePoolAsync(_mapper.Map<UpdatePoolModel>(updatePoolInputModel)));
-        }
-
-        [HttpPost("recurring/add")]
-        public async Task<RecurringPoolViewModel> AddRecurringPoolAsync([FromBody] AddRecurringPoolInputModel addRecurringPoolInputModel)
-        {
-            var result = await _poolService.AddRecurringPoolAsync(_mapper.Map<AddRecurringPoolModel>(addRecurringPoolInputModel));
-            return _mapper.Map<RecurringPoolViewModel>(result);
-        }
-
-        [HttpPut("recurring/update")]
-        public async Task<RecurringPoolViewModel> UpdateRecurringPoolAsync([FromBody] UpdateRecurringPoolInputModel updateRecurringPoolInputModel)
-        {
-            return _mapper.Map<RecurringPoolViewModel>(await _poolService.UpdateRecurringPoolAsync(_mapper.Map<UpdateRecurringPoolModel>(updateRecurringPoolInputModel)));
-        }
-
-        [HttpDelete("recurring/delete/{id}")]
-        public async Task DeleteRecurringPoolAsync(Guid id)
-        {
-            await _poolService.DeleteRecurringPoolAsync(id);
+            return (await _poolService.UpdatePoolAsync(updatePoolInputModel.AsUpdatePoolModel()))?.AsPoolViewModel();
         }
 
         [HttpDelete("delete/{id}")]

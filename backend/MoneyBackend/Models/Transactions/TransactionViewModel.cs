@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using System.Threading.Tasks;
 using MoneyBackend.Models.Common;
+using NodaTime;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace MoneyBackend.Models.Transactions
@@ -18,7 +18,7 @@ namespace MoneyBackend.Models.Transactions
         public decimal Amount { get; set; }
 
         [Required]
-        public DateTime At { get; set; }
+        public LocalDate At { get; set; }
 
         public Guid? PoolId { get; set; }
 

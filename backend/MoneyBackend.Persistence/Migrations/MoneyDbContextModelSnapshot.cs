@@ -4,7 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using MoneyBackend.Persistence.Context;
+using NodaTime;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+
+#nullable disable
 
 namespace MoneyBackend.Persistence.Migrations
 {
@@ -15,9 +18,10 @@ namespace MoneyBackend.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn)
-                .HasAnnotation("ProductVersion", "3.1.6")
+                .HasAnnotation("ProductVersion", "6.0.5")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
+
+            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
@@ -30,28 +34,29 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("Name")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<string>("NormalizedName")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedName")
                         .IsUnique()
-                        .HasName("RoleNameIndex");
+                        .HasDatabaseName("RoleNameIndex");
 
-                    b.ToTable("Role");
+                    b.ToTable("Role", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ClaimType")
                         .HasColumnType("text");
@@ -66,15 +71,16 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("RoleClaim");
+                    b.ToTable("RoleClaim", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("ClaimType")
                         .HasColumnType("text");
@@ -89,7 +95,7 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserClaim");
+                    b.ToTable("UserClaim", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
@@ -110,7 +116,7 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserLogin");
+                    b.ToTable("UserLogin", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
@@ -125,7 +131,7 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("UserRole");
+                    b.ToTable("UserRole", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
@@ -144,7 +150,7 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasKey("UserId", "LoginProvider", "Name");
 
-                    b.ToTable("UserToken");
+                    b.ToTable("UserToken", (string)null);
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.Account", b =>
@@ -154,13 +160,13 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("ChangedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("EnvironmentId")
                         .HasColumnType("uuid");
@@ -180,7 +186,7 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasIndex("EnvironmentId");
 
-                    b.ToTable("Account");
+                    b.ToTable("Account", (string)null);
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.Attachment", b =>
@@ -190,13 +196,13 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("ChangedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("EnvironmentId")
                         .HasColumnType("uuid");
@@ -212,7 +218,7 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasIndex("EnvironmentId");
 
-                    b.ToTable("Attachment");
+                    b.ToTable("Attachment", (string)null);
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.Environment", b =>
@@ -222,16 +228,16 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("ChangedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Company")
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Purpose")
                         .IsRequired()
@@ -244,7 +250,7 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Environment");
+                    b.ToTable("Environment", (string)null);
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.Label", b =>
@@ -254,13 +260,13 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("ChangedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("EnvironmentId")
                         .HasColumnType("uuid");
@@ -273,7 +279,7 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasIndex("EnvironmentId");
 
-                    b.ToTable("Label");
+                    b.ToTable("Label", (string)null);
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.Pool", b =>
@@ -286,16 +292,16 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasColumnType("numeric");
 
                     b.Property<DateTime>("ChangedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime?>("ClosedAt")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<LocalDate?>("ClosedAt")
+                        .HasColumnType("date");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("EnvironmentId")
                         .HasColumnType("uuid");
@@ -304,8 +310,8 @@ namespace MoneyBackend.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<Guid?>("RecurringPoolId")
-                        .HasColumnType("uuid");
+                    b.Property<Period>("Period")
+                        .HasColumnType("interval");
 
                     b.Property<decimal?>("ScaleStartAmount")
                         .HasColumnType("numeric");
@@ -313,28 +319,17 @@ namespace MoneyBackend.Persistence.Migrations
                     b.Property<int?>("ScaleType")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("SplitFactorQuantity")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("SplitQuantity")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("SplitType")
-                        .HasColumnType("integer");
+                    b.Property<LocalDate>("StartsAt")
+                        .HasColumnType("date");
 
                     b.Property<int>("Type")
                         .HasColumnType("integer");
-
-                    b.Property<DateTime>("Until")
-                        .HasColumnType("timestamp without time zone");
 
                     b.HasKey("Id");
 
                     b.HasIndex("EnvironmentId");
 
-                    b.HasIndex("RecurringPoolId");
-
-                    b.ToTable("Pool");
+                    b.ToTable("Pool", (string)null);
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.PoolLabel", b =>
@@ -349,69 +344,7 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasIndex("PoolId");
 
-                    b.ToTable("PoolLabel");
-                });
-
-            modelBuilder.Entity("MoneyBackend.Persistence.Entities.RecurringPool", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("Amount")
-                        .HasColumnType("numeric");
-
-                    b.Property<DateTime>("At")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime>("ChangedAt")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<DateTime?>("EndedAt")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<Guid>("EnvironmentId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("RecurrenceQuantity")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("RecurrenceType")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EnvironmentId");
-
-                    b.ToTable("RecurringPool");
-                });
-
-            modelBuilder.Entity("MoneyBackend.Persistence.Entities.RecurringPoolLabel", b =>
-                {
-                    b.Property<Guid>("LabelId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("RecurringPoolId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("LabelId", "RecurringPoolId");
-
-                    b.HasIndex("RecurringPoolId");
-
-                    b.ToTable("RecurringPoolLabel");
+                    b.ToTable("PoolLabel", (string)null);
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.Transaction", b =>
@@ -426,17 +359,17 @@ namespace MoneyBackend.Persistence.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric");
 
-                    b.Property<DateTime>("At")
-                        .HasColumnType("timestamp without time zone");
+                    b.Property<LocalDate>("At")
+                        .HasColumnType("date");
 
                     b.Property<DateTime>("ChangedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -464,7 +397,7 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasIndex("PoolId");
 
-                    b.ToTable("Transaction");
+                    b.ToTable("Transaction", (string)null);
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.TransactionAttachment", b =>
@@ -479,7 +412,7 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasIndex("TransactionId");
 
-                    b.ToTable("TransactionAttachment");
+                    b.ToTable("TransactionAttachment", (string)null);
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.TransactionLabel", b =>
@@ -494,7 +427,7 @@ namespace MoneyBackend.Persistence.Migrations
 
                     b.HasIndex("TransactionId");
 
-                    b.ToTable("TransactionLabel");
+                    b.ToTable("TransactionLabel", (string)null);
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.User", b =>
@@ -507,21 +440,21 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("ChangedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Email")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
@@ -533,12 +466,12 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("NormalizedEmail")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<string>("NormalizedUserName")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<string>("PasswordHash")
                         .HasColumnType("text");
@@ -556,19 +489,19 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<string>("UserName")
-                        .HasColumnType("character varying(256)")
-                        .HasMaxLength(256);
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("NormalizedEmail")
-                        .HasName("EmailIndex");
+                        .HasDatabaseName("EmailIndex");
 
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
-                        .HasName("UserNameIndex");
+                        .HasDatabaseName("UserNameIndex");
 
-                    b.ToTable("User");
+                    b.ToTable("User", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -629,6 +562,8 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasForeignKey("EnvironmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Environment");
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.Attachment", b =>
@@ -638,6 +573,8 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasForeignKey("EnvironmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Environment");
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.Environment", b =>
@@ -647,6 +584,8 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.Label", b =>
@@ -656,6 +595,8 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasForeignKey("EnvironmentId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Environment");
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.Pool", b =>
@@ -666,10 +607,7 @@ namespace MoneyBackend.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("MoneyBackend.Persistence.Entities.RecurringPool", "RecurringPool")
-                        .WithMany("Pools")
-                        .HasForeignKey("RecurringPoolId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                    b.Navigation("Environment");
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.PoolLabel", b =>
@@ -685,30 +623,10 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasForeignKey("PoolId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
 
-            modelBuilder.Entity("MoneyBackend.Persistence.Entities.RecurringPool", b =>
-                {
-                    b.HasOne("MoneyBackend.Persistence.Entities.Environment", "Environment")
-                        .WithMany("RecurringPools")
-                        .HasForeignKey("EnvironmentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
+                    b.Navigation("Label");
 
-            modelBuilder.Entity("MoneyBackend.Persistence.Entities.RecurringPoolLabel", b =>
-                {
-                    b.HasOne("MoneyBackend.Persistence.Entities.Label", "Label")
-                        .WithMany("RecurringPools")
-                        .HasForeignKey("LabelId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("MoneyBackend.Persistence.Entities.RecurringPool", "RecurringPool")
-                        .WithMany("Labels")
-                        .HasForeignKey("RecurringPoolId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("Pool");
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.Transaction", b =>
@@ -733,6 +651,14 @@ namespace MoneyBackend.Persistence.Migrations
                     b.HasOne("MoneyBackend.Persistence.Entities.Pool", "Pool")
                         .WithMany("Transactions")
                         .HasForeignKey("PoolId");
+
+                    b.Navigation("Account");
+
+                    b.Navigation("DestinationAccount");
+
+                    b.Navigation("Environment");
+
+                    b.Navigation("Pool");
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.TransactionAttachment", b =>
@@ -748,6 +674,10 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasForeignKey("TransactionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Attachment");
+
+                    b.Navigation("Transaction");
                 });
 
             modelBuilder.Entity("MoneyBackend.Persistence.Entities.TransactionLabel", b =>
@@ -763,6 +693,59 @@ namespace MoneyBackend.Persistence.Migrations
                         .HasForeignKey("TransactionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Label");
+
+                    b.Navigation("Transaction");
+                });
+
+            modelBuilder.Entity("MoneyBackend.Persistence.Entities.Account", b =>
+                {
+                    b.Navigation("DestinationTransactions");
+
+                    b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("MoneyBackend.Persistence.Entities.Attachment", b =>
+                {
+                    b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("MoneyBackend.Persistence.Entities.Environment", b =>
+                {
+                    b.Navigation("Accounts");
+
+                    b.Navigation("Attachments");
+
+                    b.Navigation("Labels");
+
+                    b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("MoneyBackend.Persistence.Entities.Label", b =>
+                {
+                    b.Navigation("Pools");
+
+                    b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("MoneyBackend.Persistence.Entities.Pool", b =>
+                {
+                    b.Navigation("Labels");
+
+                    b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("MoneyBackend.Persistence.Entities.Transaction", b =>
+                {
+                    b.Navigation("Attachments");
+
+                    b.Navigation("Labels");
+                });
+
+            modelBuilder.Entity("MoneyBackend.Persistence.Entities.User", b =>
+                {
+                    b.Navigation("Environments");
                 });
 #pragma warning restore 612, 618
         }

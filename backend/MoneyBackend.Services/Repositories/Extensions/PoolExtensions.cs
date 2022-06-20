@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using MoneyBackend.Persistence.Entities;
+using NodaTime;
 
 namespace MoneyBackend.Services.Repositories.Extensions
 {
@@ -50,26 +51,13 @@ namespace MoneyBackend.Services.Repositories.Extensions
             return pools.Where(i => i.Id == poolId.Value);
         }
 
-        internal static IQueryable<Pool> WhereUntilAfter(this IQueryable<Pool> pools, DateTime? after)
+        internal static IQueryable<Pool> WhereUntilAfter(this IQueryable<Pool> pools, LocalDate? after)
         {
             if (!after.HasValue)
             {
                 return pools;
             }
-            return pools.Where(i => i.Until >= after.Value);
-        }
-
-        internal static IQueryable<Pool> WhereIncludeRecurringPool(this IQueryable<Pool> pools, bool? includeRecurring)
-        {
-            if (!includeRecurring.HasValue)
-            {
-                return pools;
-            }
-            if (includeRecurring.Value)
-            {
-                return pools.Where(i => i.RecurringPoolId.HasValue);
-            }
-            return pools.Where(i => !i.RecurringPoolId.HasValue);
+            return pools.Where(i => i.StartsAt >= after.Value);
         }
     }
 }

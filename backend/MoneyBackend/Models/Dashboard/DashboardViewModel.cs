@@ -8,7 +8,7 @@ using Swashbuckle.AspNetCore.Annotations;
 
 namespace MoneyBackend.Models.Dashboard
 {
-    [SwaggerSchema(Required = new[] { "accounts", "pools", "recurringPools" })]
+    [SwaggerSchema(Required = new[] { "accounts", "pools" })]
     public class DashboardViewModel
     {
         [Required]
@@ -16,8 +16,5 @@ namespace MoneyBackend.Models.Dashboard
 
         [Required]
         public IEnumerable<PoolViewModel> Pools { get; set; } = Enumerable.Empty<PoolViewModel>();
-
-        [Required]
-        public IEnumerable<RecurringPoolViewModel> RecurringPools { get; set; } = Enumerable.Empty<RecurringPoolViewModel>();
     }
 }

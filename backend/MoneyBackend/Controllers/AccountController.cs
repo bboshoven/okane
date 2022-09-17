@@ -21,7 +21,7 @@ namespace MoneyBackend.Controllers
             _accountService = accountService;
         }
 
-        [HttpGet("all")]
+        [HttpGet("")]
         public async Task<AccountViewModel[]> AllAccountsAsync([FromQuery] AccountQueryOptions accountQueryOptions)
         {
             return (await _accountService.AllAccountsAsync(accountQueryOptions))

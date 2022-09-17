@@ -26,6 +26,9 @@ namespace MoneyBackend.Persistence.Context
         public DbSet<TransactionLabel> TransactionLabel { get; set; } = null!;
         public DbSet<User> User { get; set; } = null!;
 
+        //protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        //    => optionsBuilder.LogTo(Console.WriteLine);
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

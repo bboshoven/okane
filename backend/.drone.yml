@@ -16,3 +16,4 @@ steps:
       repo: stuffsels/money-backend
       auto_tag: true
       dockerfile: Dockerfile
+      tags: latest

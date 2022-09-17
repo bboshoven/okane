@@ -1,6 +1,10 @@
 kind: pipeline
 name: default
 
+trigger:
+  event:
+    - tag
+
 steps:
   - name: docker
     image: plugins/docker
@@ -11,6 +15,3 @@ steps:
         from_secret: docker-password
       repo: stuffsels/money-backend
       tags: $DRONE_SEMVER
-    when:
-      event:
-        - tag

@@ -10,7 +10,7 @@ steps:
     image: plugins/docker
     settings:
       username:
-        from_secret: docker-username
+        from_secret: docker-user
       password:
         from_secret: docker-password
       repo: stuffsels/money-backend

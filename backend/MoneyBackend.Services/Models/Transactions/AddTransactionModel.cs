@@ -20,7 +20,7 @@ namespace MoneyBackend.Services.Models.Transactions
 
         public Guid? DestinationAccountId { get; set; }
 
-        public Guid AccountId { get; set; }
+        public Guid? AccountId { get; set; }
 
         public bool? ClosePool { get; set; }
 

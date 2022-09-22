@@ -106,9 +106,18 @@ namespace MoneyBackend.Services.Transactions
 
         public async Task<TransactionModel?> AddTransactionAsync(AddTransactionModel addTransaction)
         {
+            if (!addTransaction.AccountId.HasValue)
+            {
+                var account = await _accountRepository.Set.FirstOrDefaultAsync(i => i.EnvironmentId == EnvironmentId && i.Main);
+                if (account == null)
+                {
+                    return null;
+                }
+                addTransaction.AccountId = account.Id;
+            }
             var transaction = new Transaction
             {
-                AccountId = addTransaction.AccountId,
+                AccountId = addTransaction.AccountId.Value,
                 Amount = addTransaction.Amount,
                 At = addTransaction.At ?? LocalDate.FromDateTime(DateTime.Now),
                 Description = addTransaction.Description,

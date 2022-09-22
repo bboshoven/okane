@@ -51,9 +51,10 @@ namespace MoneyBackend.Controllers
         }
 
         [HttpDelete("delete/{id}")]
-        public async Task DeletePoolAsync(Guid id)
+        public async Task<IActionResult> DeletePoolAsync(Guid id)
         {
             await _poolService.DeletePoolAsync(id);
+            return NoContent();
         }
     }
 }

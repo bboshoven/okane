@@ -42,9 +42,10 @@ namespace MoneyBackend.Controllers
         }
 
         [HttpDelete("delete/{id}")]
-        public async Task DeleteAccountAsync(Guid id)
+        public async Task<IActionResult> DeleteAccountAsync(Guid id)
         {
             await _accountService.DeleteAccountAsync(id);
+            return NoContent();
         }
     }
 }

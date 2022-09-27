@@ -38,19 +38,21 @@ namespace MoneyBackend.Services.Accounts
                     Id = i.Id,
                     Main = i.Main,
                     Name = i.Name,
-                    Number = i.Number
+                    Number = i.Number,
+                    Category = i.Category
                 })
                 .ToArrayAsync();
         }
 
-        public async Task<AccountModel> AddAccountAsync(AddAccountModel addAccount)
+        public async Task<AccountModel?> AddAccountAsync(AddAccountModel addAccount)
         {
             var account = new Account
             {
                 EnvironmentId = EnvironmentId,
                 Main = addAccount.Main,
                 Number = addAccount.Number,
-                Name = addAccount.Name
+                Name = addAccount.Name,
+                Category = string.IsNullOrWhiteSpace(addAccount.Category) ? null : addAccount.Category
             };
             if (addAccount.Main)
             {
@@ -72,7 +74,7 @@ namespace MoneyBackend.Services.Accounts
             })).FirstOrDefault();
         }
 
-        public async Task<AccountModel> UpdateAccountAsync(UpdateAccountModel updateAccount)
+        public async Task<AccountModel?> UpdateAccountAsync(UpdateAccountModel updateAccount)
         {
             var account = await _accountRepository.AllAccounts(new AccountQueryOptions
             {
@@ -99,6 +101,7 @@ namespace MoneyBackend.Services.Accounts
             account.Main = updateAccount.Main;
             account.Name = updateAccount.Name;
             account.Number = updateAccount.Number;
+            account.Category = string.IsNullOrWhiteSpace(updateAccount.Category) ? null : updateAccount.Category;
             await CommitAsync();
             return (await AllAccountsAsync(new AccountQueryOptions
             {

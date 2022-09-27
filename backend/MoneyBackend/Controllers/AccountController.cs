@@ -30,15 +30,15 @@ namespace MoneyBackend.Controllers
         }
 
         [HttpPost("add")]
-        public async Task<AccountViewModel> AddAccountAsync([FromBody] AddAccountInputModel account)
+        public async Task<AccountViewModel?> AddAccountAsync([FromBody] AddAccountInputModel account)
         {
-            return (await _accountService.AddAccountAsync(account.AsAddAccountModel())).AsAccountViewModel();
+            return (await _accountService.AddAccountAsync(account.AsAddAccountModel()))?.AsAccountViewModel();
         }
 
         [HttpPut("update")]
-        public async Task<AccountViewModel> UpdateAccountAsync([FromBody] UpdateAccountInputModel account)
+        public async Task<AccountViewModel?> UpdateAccountAsync([FromBody] UpdateAccountInputModel account)
         {
-            return (await _accountService.UpdateAccountAsync(account.AsUpdateAccountModel())).AsAccountViewModel();
+            return (await _accountService.UpdateAccountAsync(account.AsUpdateAccountModel()))?.AsAccountViewModel();
         }
 
         [HttpDelete("delete/{id}")]

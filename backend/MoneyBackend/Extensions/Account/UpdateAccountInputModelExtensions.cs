@@ -12,7 +12,8 @@ namespace MoneyBackend.Extensions.Account
                 Id = updateAccountInputModel.Id,
                 Main = updateAccountInputModel.Main,
                 Name = updateAccountInputModel.Name,
-                Number = updateAccountInputModel.Number
+                Number = updateAccountInputModel.Number,
+                Category = updateAccountInputModel.Category
             };
         }
     }

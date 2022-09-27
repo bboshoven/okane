@@ -20,6 +20,8 @@ namespace MoneyBackend.Persistence.Entities
 
         public bool Main { get; set; }
 
+        public string? Category { get; set; }
+
         public Guid EnvironmentId { get; set; }
 
         public Environment Environment

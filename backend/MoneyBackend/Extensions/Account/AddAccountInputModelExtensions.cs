@@ -11,7 +11,8 @@ namespace MoneyBackend.Extensions.Account
             {
                 Main = addAccountInputModel.Main,
                 Name = addAccountInputModel.Name,
-                Number = addAccountInputModel.Number
+                Number = addAccountInputModel.Number,
+                Category = addAccountInputModel.Category
             };
         }
     }

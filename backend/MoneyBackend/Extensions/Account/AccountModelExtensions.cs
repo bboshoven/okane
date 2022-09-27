@@ -15,7 +15,8 @@ namespace MoneyBackend.Extensions.Account
                 Id = accountModel.Id,
                 Main = accountModel.Main,
                 Name = accountModel.Name,
-                Number = accountModel.Number
+                Number = accountModel.Number,
+                Category = accountModel.Category
             };
         }
     }

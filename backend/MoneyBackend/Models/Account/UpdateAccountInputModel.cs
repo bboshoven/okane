@@ -18,5 +18,7 @@ namespace MoneyBackend.Models.Account
 
         [Required]
         public bool Main { get; set; }
+
+        public string? Category { get; set; }
     }
 }

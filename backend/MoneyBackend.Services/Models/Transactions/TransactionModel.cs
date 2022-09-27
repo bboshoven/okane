@@ -22,11 +22,15 @@ namespace MoneyBackend.Services.Models.Transactions
 
         public Guid? DestinationAccountId { get; set; }
 
+        public string? DestinationAccountCategory { get; set; }
+
         public Guid AccountId { get; set; }
 
         public string? AccountName { get; set; }
 
         public string? AccountNumber { get; set; }
+
+        public string? AccountCategory { get; set; }
 
         public IEnumerable<string> Labels { get; set; } = Enumerable.Empty<string>();
     }

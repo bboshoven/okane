@@ -28,11 +28,15 @@ namespace MoneyBackend.Models.Transactions
 
         public Guid? DestinationAccountId { get; set; }
 
+        public string? DestinationAccountCategory { get; set; }
+
         public Guid AccountId { get; set; }
 
         public string AccountName { get; set; } = "Unknown account name";
 
         public string AccountNumber { get; set; } = "Unknown account number";
+
+        public string? AccountCategory { get; set; }
 
         [Required]
         public IEnumerable<string> Labels { get; set; } = Enumerable.Empty<string>();

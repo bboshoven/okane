@@ -88,6 +88,7 @@ namespace MoneyBackend.Services.Transactions
                     AccountId = i.AccountId,
                     AccountNumber = i.Account != null ? i.Account.Number : null,
                     AccountName = i.Account != null ? i.Account.Name : null,
+                    AccountCategory = i.Account != null ? i.Account.Category : null,
                     Amount = i.Amount,
                     At = i.At,
                     ChangedAt = i.ChangedAt,
@@ -97,6 +98,7 @@ namespace MoneyBackend.Services.Transactions
                     DestinationAccountId = i.DestinationAccountId,
                     DestinationAccountName = i.DestinationAccount != null ? i.DestinationAccount.Name : null,
                     DestinationAccountNumber = i.DestinationAccount != null ? i.DestinationAccount.Number : i.DestinationAccountNumber,
+                    DestinationAccountCategory = i.DestinationAccount != null ? i.DestinationAccount.Category : null,
                     Id = i.Id,
                     PoolId = i.PoolId,
                     Labels = i.Labels.Select(l => l.Label.Name)

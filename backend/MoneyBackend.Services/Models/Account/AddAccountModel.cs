@@ -7,5 +7,7 @@
         public string Number { get; set; } = "Unknown number";
 
         public bool Main { get; set; }
+
+        public string? Category { get; set; }
     }
 }

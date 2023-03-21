@@ -10,6 +10,7 @@ namespace MoneyBackend.Extensions.Pools
         {
             return new UpdatePoolModel
             {
+                Id = updatePoolInputModel.Id,
                 Amount = updatePoolInputModel.Amount,
                 Closed = updatePoolInputModel.Closed,
                 Labels = updatePoolInputModel.Labels,

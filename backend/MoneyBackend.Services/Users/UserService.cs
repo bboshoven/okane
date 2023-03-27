@@ -53,7 +53,8 @@ namespace MoneyBackend.Services.Users
             if (login.Password == null) { throw new CustomException("Password is not given.", "password"); }
             var user = await _userRepository.AllUsers(new Repositories.Options.UserQueryOptions
             {
-                UserName = login.UserName
+                UserName = login.UserName,
+                AsNoTracking = false
             })
             .Include(u => u.Environments)
             .FirstOrDefaultAsync();

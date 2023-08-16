@@ -204,6 +204,7 @@ namespace MoneyBackend.Services.Pools
             pool.Type = updatePoolModel.Type;
             pool.StartsAt = updatePoolModel.StartsAt;
             pool.ClosedAt = updatePoolModel.EndsAt;
+            pool.Period = updatePoolModel.Period;
             if (pool.ClosedAt.HasValue && !updatePoolModel.Closed)
             {
                 pool.ClosedAt = null;

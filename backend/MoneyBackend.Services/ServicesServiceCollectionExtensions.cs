@@ -7,6 +7,7 @@ using MoneyBackend.Services.Labels;
 using MoneyBackend.Services.Pools;
 using MoneyBackend.Services.Repositories;
 using MoneyBackend.Services.Transactions;
+using MoneyBackend.Services.Transactions.Import;
 using MoneyBackend.Services.Users;
 
 namespace MoneyBackend.Services
@@ -26,6 +27,9 @@ namespace MoneyBackend.Services
 
             services.AddScoped<UserService>();
             services.AddScoped<TransactionService>();
+            services.AddSingleton<IBankCsvReader, RabobankCsvReader>();
+            services.AddScoped<BankCsvReaderFactory>();
+            services.AddScoped<TransactionImportService>();
             services.AddScoped<PoolService>();
             services.AddScoped<DashboardService>();
             services.AddScoped<LabelService>();

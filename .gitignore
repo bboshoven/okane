@@ -1,0 +1,7 @@
+.devenv*
+.direnv/
+devenv.local.*
+.env
+.env.*
+!frontend/.env.development
+/backend/script.sh

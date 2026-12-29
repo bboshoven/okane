@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
 using MoneyBackend.Persistence.Context;
 using MoneyBackend.Persistence.Entities.Common;
@@ -25,9 +26,9 @@ namespace MoneyBackend.Services.Common
         /// Saves changes to database
         /// </summary>
         /// <returns></returns>
-        public async Task<int> CommitAsync()
+        public async Task<int> CommitAsync(CancellationToken cancellationToken = default)
         {
-            return await _moneyDbContext.SaveChangesAsync();
+            return await _moneyDbContext.SaveChangesAsync(cancellationToken);
         }
     }
 }

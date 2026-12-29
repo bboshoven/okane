@@ -1,0 +1,27 @@
+name: backend
+on:
+  push:
+    paths: ['backend/**', '.github/workflows/backend.yml', 'devenv.*']
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend.yml', 'devenv.*']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: import_test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build backend/MoneyBackend.sln --configuration Release
+      - run: dotnet run --project backend/tests/Import -- 'Host=localhost;Database=import_test;Username=postgres;Password=test'
+      - run: docker build backend

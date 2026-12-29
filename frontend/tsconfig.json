@@ -1,0 +1,26 @@
+{
+  "extends": ["./.router/tsconfig.json"],
+	"compilerOptions": {
+		"target": "ESNext",
+		"module": "ESNext",
+		"moduleResolution": "Bundler",
+		"esModuleInterop": true,
+		"allowJs": true,
+		"checkJs": true,
+		"strict": true,
+		"noEmit": true,
+		"verbatimModuleSyntax": true,
+		"rewriteRelativeImportExtensions": true,
+		"skipLibCheck": true,
+		"isolatedModules": true,
+		"noUncheckedSideEffectImports": true,
+		"types": ["vite/client"],
+		"baseUrl": ".",
+		"ignoreDeprecations": "6.0",
+		"paths": {
+			"@/*": ["src/*"],
+			"sv-router/generated": [".router/router.ts"]
+		}
+	},
+	"include": ["src/**/*.js", "src/**/*.ts", "src/**/*.svelte", "tests/**/*.js", "tests/**/*.ts"]
+}

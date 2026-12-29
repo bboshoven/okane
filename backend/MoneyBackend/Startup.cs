@@ -130,7 +130,8 @@ namespace MoneyBackend
             {
                 options.AddPolicy("default", policy =>
                 {
-                    policy.WithOrigins(Configuration.GetSection("Hosting").Get<HostingOptions>().Cors)
+                    var cors = Configuration.GetSection("Hosting").Get<HostingOptions>().Cors;
+                    policy.WithOrigins(cors)
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials();
@@ -147,6 +148,7 @@ namespace MoneyBackend
             {
                 throw new ArgumentNullException(nameof(app));
             }
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -172,9 +174,9 @@ namespace MoneyBackend
 
             app.UseCors("default");
 
-            app.UseAuthorization();
-
             app.UseAuthentication();
+
+            app.UseAuthorization();
 
             app.UseUserContext();
 

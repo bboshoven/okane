@@ -1,0 +1,9 @@
+node_modules
+dist
+.git
+.router
+.devenv
+.direnv
+.vscode
+*.log
+*.local
